@@ -85,6 +85,12 @@ public class board {
                 player clonedAttacker = attackingPlayer.copyPlayer();
                 player clonedDefender = defendingPlayer.copyPlayer();
 
+                clonedAttacker.connectOpponent(clonedDefender);
+                clonedDefender.connectOpponent(clonedAttacker);
+
+                clonedAttacker.getPieces(clonedBoardState);
+                clonedDefender.getPieces(clonedBoardState);
+
                 for (piece attackingPiece : attackingPlayer.getPieces()) {
                     piecePosition = attackingPiece.getPosition();
                     clonedAttacker.addPiece(clonedBoardState[piecePosition[0] - 1][piecePosition[1] - 1]);
@@ -213,6 +219,11 @@ public class board {
     public void spawnPiece(piece pieceSpawning, player owner, int rowPlacing, int colPlacing) {
         owner.addPiece(pieceSpawning);
         pieceSpawning.setColor(owner.controlsWhite());
+
+        if (pieceSpawning instanceof king) {
+            king kingSpawning = (king) pieceSpawning;
+            kingSpawning.setOwner(owner);
+        }
 
         placePiece(pieceSpawning, rowPlacing, colPlacing);
     }

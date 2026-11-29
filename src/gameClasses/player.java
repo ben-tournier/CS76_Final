@@ -7,6 +7,7 @@ import gameClasses.pieces.king;
 public class player {
     private boolean controlsWhite;
     private ArrayList<piece> playerPieces;
+    private player connectedPlayer;
 
     public player(boolean controlsWhite) {
         this.controlsWhite = controlsWhite;
@@ -66,4 +67,21 @@ public class player {
     public boolean canSeeTile(board gamBoard, int[] positionChecking) {
         return canSeeTile(gamBoard, positionChecking[0], positionChecking[1]);
     }
+
+    public void getPieces(piece[][] boardState) {
+        for (piece[] row : boardState) {
+            for (piece piece : row) {
+                if (piece == null) {
+                    continue;
+                }
+
+                if (piece.pieceIsWhite() == controlsWhite) {
+                    playerPieces.add(piece);
+                }
+            }
+        }
+    }
+
+    public void connectOpponent(player playerConnecting) {connectedPlayer = playerConnecting;}
+    public player getOpponent() {return connectedPlayer;}
 }

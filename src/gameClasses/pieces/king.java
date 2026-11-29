@@ -11,7 +11,7 @@ import gameClasses.board;
 import gameClasses.player;
 
 public class king extends piece {
-    private player opponent;
+    private player owner;
 
     public king(int row, int col) {
         setPosition(row, col);
@@ -74,7 +74,7 @@ public class king extends piece {
                 piece pieceChecking = gameBoard.getPiece(kingRow, colChecking);
 
                 // Breaks if you would be castling through check or into check
-                if (getOpponent().canSeeTile(gameBoard, kingRow, colChecking) == true) {
+                if (owner.getOpponent().canSeeTile(gameBoard, kingRow, colChecking) == true) {
                     if (kingCol - colChecking <= 2) {
                         break;
                     }
@@ -98,7 +98,7 @@ public class king extends piece {
                 piece pieceChecking = gameBoard.getPiece(kingRow, colChecking);
 
                 // Breaks if you would be castling through check or into check
-                if (getOpponent().canSeeTile(gameBoard, kingRow, colChecking) == true) {
+                if (owner.getOpponent().canSeeTile(gameBoard, kingRow, colChecking) == true) {
                     if (colChecking - kingCol <= 2) {
                         break;
                     }
@@ -122,7 +122,11 @@ public class king extends piece {
         return validMovements;
     }
 
-    public king copyPiece() {return new king(pieceIsWhite(), getRow(), getCol());}
+    public king copyPiece() {
+        king kingReturning = new king(pieceIsWhite(), getRow(), getCol());
+        kingReturning.setOwner(this.owner);
+        return kingReturning;
+    }
 
     // See abstract class for description.
     public BufferedImage getPieceImage() {
@@ -142,8 +146,7 @@ public class king extends piece {
         }
     }
 
-    public void connectOpponent(player opponent) {this.opponent=opponent;}
-    public player getOpponent() {return this.opponent;}
+    public void setOwner(player owner) {this.owner = owner;}
 
     public String toString() {return "king";}
 }

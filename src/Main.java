@@ -41,6 +41,9 @@ public class Main {
         player player1 = new player(true);
         player player2 = new player(false);
 
+        player1.connectOpponent(player2);
+        player2.connectOpponent(player1);
+
         for (int col=1; col<=8; col++) {
             pawn newWhitePawn = new pawn(2, col);
             pawn newBlackPawn = new pawn(7, col);
@@ -75,7 +78,6 @@ public class Main {
             if (col == 4) {
                 queen newWhiteQueen = new queen(1, col);
                 king newBlackKing = new king(8, col);
-                newBlackKing.connectOpponent(player1);
 
                 gameBoard.spawnPiece(newWhiteQueen, player1, newWhiteQueen.getPosition());
                 gameBoard.spawnPiece(newBlackKing, player2, newBlackKing.getPosition());
@@ -83,7 +85,6 @@ public class Main {
 
             if (col == 5) {
                 king newWhiteKing = new king(1, col);
-                newWhiteKing.connectOpponent(player2);
                 queen newBlackQueen = new queen(8, col);
 
                 gameBoard.spawnPiece(newWhiteKing, player1, newWhiteKing.getPosition());
