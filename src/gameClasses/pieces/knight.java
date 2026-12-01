@@ -22,7 +22,7 @@ public class knight extends piece {
     }
     
     // See abstract class for function description.
-    public ArrayList<int[]> getVisibleTiles(board gameBoard) {
+    public ArrayList<int[]> getBaseMoves(board gameBoard) {
         ArrayList<int[]> validMovements = new ArrayList<int[]>();
 
         int boardSize = gameBoard.getBoardSize();
@@ -70,7 +70,7 @@ public class knight extends piece {
         return validMovements;
     }
 
-    public knight copyPiece() {return new knight(pieceIsWhite(), getRow(), getCol());}
+    public knight copyBasePiece() {return new knight(pieceIsWhite(), getRow(), getCol());}
 
     // See abstract class for description.
     public BufferedImage getPieceImage() {

@@ -23,7 +23,7 @@ public class king extends piece {
     }
     
     // See abstract class for function description.
-    public ArrayList<int[]> getVisibleTiles(board gameBoard) {
+    public ArrayList<int[]> getBaseMoves(board gameBoard) {
         ArrayList<int[]> validMovements = new ArrayList<int[]>();
 
         piece[][] gameState = gameBoard.getBoardState();
@@ -122,7 +122,7 @@ public class king extends piece {
         return validMovements;
     }
 
-    public king copyPiece() {
+    public king copyBasePiece() {
         king kingReturning = new king(pieceIsWhite(), getRow(), getCol());
         kingReturning.setOwner(this.owner);
         return kingReturning;

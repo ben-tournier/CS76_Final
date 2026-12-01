@@ -16,11 +16,12 @@ public class bishop extends piece {
     }
 
     public bishop(boolean isWhite, int row, int col) {
+        setColor(isWhite);
         setPosition(row, col);
     }
     
     // See abstract class for function description.
-    public ArrayList<int[]> getVisibleTiles(board gameBoard) {
+    public ArrayList<int[]> getBaseMoves(board gameBoard) {
         ArrayList<int[]> validMovements = new ArrayList<int[]>();
 
         piece[][] gameState = gameBoard.getBoardState();
@@ -79,7 +80,7 @@ public class bishop extends piece {
         return validMovements;
     }
 
-    public bishop copyPiece() {return new bishop(pieceIsWhite(), getRow(), getCol());}
+    public bishop copyBasePiece() {return new bishop(pieceIsWhite(), getRow(), getCol());}
 
     // See abstract class for description.
     public BufferedImage getPieceImage() {

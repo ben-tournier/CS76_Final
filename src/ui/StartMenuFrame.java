@@ -25,10 +25,15 @@ public class StartMenuFrame extends JFrame {
     /** What to run when "Fog of War" is clicked. Takes the chosen options. */
     private final Consumer<GameOptions> onPlayFogOfWar;
 
+    /** What to run when a Random Effects game is started. Takes the chosen options (including the effects). */
+    private final Consumer<GameOptions> onPlayEffects;
+
     // Names for the screens this window can show.
     private static final String MENU_SCREEN = "menu";
     private static final String OPTIONS_SCREEN = "options";
     private static final String CUSTOM_BOARD_SCREEN = "custom board";
+    private static final String EFFECTS_SCREEN = "effects";
+    private static final String EFFECT_SETTINGS_SCREEN = "effect settings";
 
     // The choices made on the options screen. Passed to the game when it starts.
     private final GameOptions options = new GameOptions();
@@ -44,22 +49,26 @@ public class StartMenuFrame extends JFrame {
      * @param onPlayClassic  what to run when "Play Classic" is clicked, given the chosen options
      * @param onPlayCustom   what to run when a custom game is started, given the chosen size and options
      * @param onPlayFogOfWar what to run when "Fog of War" is clicked, given the chosen options
+     * @param onPlayEffects  what to run when a Random Effects game is started, given the chosen options
      */
     public StartMenuFrame(Consumer<GameOptions> onPlayClassic, BiConsumer<Integer, GameOptions> onPlayCustom,
-            Consumer<GameOptions> onPlayFogOfWar) {
+            Consumer<GameOptions> onPlayFogOfWar, Consumer<GameOptions> onPlayEffects) {
         super("CS 67 Chess - Start Menu");
         this.onPlayClassic = onPlayClassic;
         this.onPlayCustom = onPlayCustom;
         this.onPlayFogOfWar = onPlayFogOfWar;
+        this.onPlayEffects = onPlayEffects;
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setResizable(false); // keep the grid of tiles evenly sized
 
         // The menu panel is told what each tile should do. It does not
         // need to know anything about the board.
         screenHolder.add(new StartMenuPanel(this::startClassicGame, this::startFogOfWarGame, this::showCustomBoard,
-                this::showOptions, this::dispose), MENU_SCREEN);
+                this::showEffects, this::showOptions, this::dispose), MENU_SCREEN);
         screenHolder.add(new OptionsPanel(options, this::showMenu), OPTIONS_SCREEN);
         screenHolder.add(new CustomBoardPanel(this::startCustomGame, this::showMenu), CUSTOM_BOARD_SCREEN);
+        screenHolder.add(new EffectsPanel(options, this::startEffectsGame, this::showEffectSettings, this::showMenu), EFFECTS_SCREEN);
+        screenHolder.add(new EffectSettingsPanel(options, this::showEffects), EFFECT_SETTINGS_SCREEN);
         add(screenHolder);
 
         pack();                      // size the window to fit the menu
@@ -74,6 +83,16 @@ public class StartMenuFrame extends JFrame {
     // Switches the window to the custom board screen.
     private void showCustomBoard() {
         screens.show(screenHolder, CUSTOM_BOARD_SCREEN);
+    }
+
+    // Switches the window to the Random Effects screen.
+    private void showEffects() {
+        screens.show(screenHolder, EFFECTS_SCREEN);
+    }
+
+    // Switches the window to the effect settings screen (opened from the Random Effects screen).
+    private void showEffectSettings() {
+        screens.show(screenHolder, EFFECT_SETTINGS_SCREEN);
     }
 
     // Switches the window back to the start menu.
@@ -95,6 +114,12 @@ public class StartMenuFrame extends JFrame {
     // Closes the menu and starts a Fog of War game, using the options picked on the options screen.
     private void startFogOfWarGame() {
         onPlayFogOfWar.accept(options);
+        dispose();
+    }
+
+    // Closes the menu and starts a Random Effects game, using the effects picked on the effects screen.
+    private void startEffectsGame() {
+        onPlayEffects.accept(options);
         dispose();
     }
 

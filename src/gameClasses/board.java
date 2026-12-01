@@ -3,12 +3,17 @@ package gameClasses;
 import gameClasses.pieces.piece;
 import gameClasses.pieces.king;
 import gameClasses.pieces.pawn;
+import gameClasses.effects.pieceEffect;
 import java.util.ArrayList;
 
 public class board {
     piece[][] boardState;
     int boardSize;
     piece lastMovedPiece;
+
+    // The last piece each side moved. Used by the Mimic effect.
+    piece lastMovedByWhite;
+    piece lastMovedByBlack;
 
     public board(int size){
         boardSize = size;
@@ -50,7 +55,25 @@ public class board {
         board copiedBoard = new board(boardSize);
         copiedBoard.setBoardState(copiedState);
 
+        // Carrying over the last piece each side moved, so Mimic works the same on the copy.
+        copiedBoard.lastMovedByWhite = findCopy(lastMovedByWhite, copiedState);
+        copiedBoard.lastMovedByBlack = findCopy(lastMovedByBlack, copiedState);
+
         return copiedBoard;
+    }
+
+    // Returns the copy of the passed piece in the copied board state.
+    // If the piece is no longer on the board, the original is returned (Mimic only needs to know what type it was).
+    private piece findCopy(piece original, piece[][] copiedState) {
+        if (original == null) {return null;}
+
+        int[] position = original.getPosition();
+
+        if (getPiece(position) == original) {
+            return copiedState[position[0] - 1][position[1] - 1];
+        }
+
+        return original;
     }
 
     // Returns the 2d array containing the pieces
@@ -173,6 +196,8 @@ public class board {
         int pieceRow = piecePosition[0];
         int pieceCol = piecePosition[1];
 
+        piece capturedPiece = boardState[newRow - 1][newCol - 1]; // null if the square is empty
+
         if (defendingPlayer.getPieces().contains(boardState[newRow - 1][newCol - 1])) {
             defendingPlayer.getPieces().remove(boardState[newRow - 1][newCol - 1]);
         }
@@ -191,8 +216,20 @@ public class board {
             lastPawn.setAllowEnPassant(false);
         }
 
-        // If the pawn moved diagonally to an empty square, it was an en passant
-        if (piecePlacing instanceof pawn && lastMovedPiece instanceof pawn && Math.abs(newCol - pieceCol) == 1 && getPiece(newRow, newCol) == null) {
+        // If the pawn moved one square diagonally to an empty square, next to the enemy pawn that just moved, it was an en passant.
+        // Checking all of this (not just "diagonal to an empty square") so pawns with effects like Knight Blood
+        // do not set it off by accident.
+        boolean isEnPassant = piecePlacing instanceof pawn
+                && lastMovedPiece instanceof pawn
+                && lastMovedPiece.pieceIsWhite() != piecePlacing.pieceIsWhite()
+                && Math.abs(newCol - pieceCol) == 1
+                && Math.abs(newRow - pieceRow) == 1
+                && getPiece(newRow, newCol) == null
+                && getPiece(pieceRow, newCol) == lastMovedPiece;
+
+        if (isEnPassant) {
+            capturedPiece = lastMovedPiece; // So the captured pawn's effects (e.g. Explosive) still go off.
+
             int directionalScalar;
 
             if (piecePlacing.pieceIsWhite() == true) {directionalScalar=-1;}
@@ -207,7 +244,46 @@ public class board {
         piecePlacing.moved();
         lastMovedPiece = piecePlacing;
 
+        if (piecePlacing.pieceIsWhite()) {lastMovedByWhite = piecePlacing;}
+        else {lastMovedByBlack = piecePlacing;}
+
         boardState[pieceRow - 1][pieceCol - 1] = null;
+
+        // Letting the pieces' effects react to the capture (see the effects folder).
+        // Copies of the effect lists are looped over in case an effect changes them.
+        if (capturedPiece != null) {
+            player movingPlayer = defendingPlayer.getOpponent();
+
+            for (pieceEffect effect : new ArrayList<pieceEffect>(piecePlacing.getEffects())) {
+                effect.onCapture(piecePlacing, capturedPiece, piecePosition, this, movingPlayer);
+            }
+
+            for (pieceEffect effect : new ArrayList<pieceEffect>(capturedPiece.getEffects())) {
+                effect.onCaptured(capturedPiece, piecePlacing, this, defendingPlayer, movingPlayer);
+            }
+        }
+    }
+
+    // Removes the piece at the given position from the board and from the piece lists of the passed players.
+    // Any of the players can be null. Used by effects that remove pieces (e.g. Explosive).
+    public void removePiece(int row, int col, player... owners) {
+        piece pieceRemoving = getPiece(row, col);
+
+        if (pieceRemoving == null) {return;}
+
+        boardState[row - 1][col - 1] = null;
+
+        for (player owner : owners) {
+            if (owner != null) {
+                owner.getPieces().removeIf(pieceChecking -> pieceChecking == pieceRemoving);
+            }
+        }
+    }
+
+    // Returns the last piece the passed side moved, or null if they have not moved yet.
+    public piece getLastMovedPiece(boolean forWhite) {
+        if (forWhite) {return lastMovedByWhite;}
+        return lastMovedByBlack;
     }
 
     // Overloads the function above to accept an array instead of two integers.

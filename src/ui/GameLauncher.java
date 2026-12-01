@@ -3,6 +3,7 @@ package ui;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Toolkit;
+import java.util.ArrayList;
 import java.util.Random;
 
 import javax.swing.JFrame;
@@ -14,6 +15,8 @@ import gameClasses.board;
 import gameClasses.computerOpponent;
 import gameClasses.game;
 import gameClasses.player;
+import gameClasses.effects.effectList;
+import gameClasses.effects.pieceEffect;
 
 // Opens the board windows for the mode picked on the options screen.
 //     Two Player: two windows side by side, one for white and one (flipped) for black.
@@ -28,17 +31,42 @@ public class GameLauncher {
     private static final int WINDOW_GAP = 20;
 
     // fogOfWar turns on Fog of War mode for the game.
-    public static void startGame(board gameBoard, player firstPlayer, player secondPlayer, GameOptions options, boolean fogOfWar) {
+    // effects are the effects both players get in a Random Effects game (empty in every other game).
+    public static void startGame(board gameBoard, player firstPlayer, player secondPlayer, GameOptions options, boolean fogOfWar,
+            ArrayList<pieceEffect> effects) {
         game currentGame = new game(gameBoard, firstPlayer, secondPlayer);
         currentGame.setFogOfWar(fogOfWar);
+        currentGame.setOpponentEffectsHidden(options.getOpponentEffectsChoice() == GameOptions.OpponentEffectsChoice.HIDDEN);
 
         if (options.getModeChoice() == GameOptions.ModeChoice.TWO_PLAYER) {
+            handOutEffects(currentGame, effects, options.getAssignChoice(), null);
             startTwoPlayer(currentGame);
         }
         else {
             player humanPlayer = getHumanPlayer(currentGame, options.getColorChoice());
+            handOutEffects(currentGame, effects, options.getAssignChoice(), currentGame.getOpponent(humanPlayer));
             startVsComputer(currentGame, humanPlayer);
         }
+    }
+
+    // Gives both players the effects for a Random Effects game.
+    //     Random: the effects go on random pieces straight away.
+    //     Choose: each person places their own effects by clicking their pieces (see PlayerBoardPanel).
+    //             The computer cannot click, so its effects always go on random pieces.
+    // computerPlayer is the player the computer controls, or null in two player mode.
+    private static void handOutEffects(game currentGame, ArrayList<pieceEffect> effects, GameOptions.AssignChoice assignChoice, player computerPlayer) {
+        player[] players = {currentGame.getWhitePlayer(), currentGame.getBlackPlayer()};
+
+        for (player playerGiving : players) {
+            if (assignChoice == GameOptions.AssignChoice.CHOOSE && playerGiving != computerPlayer) {
+                currentGame.setEffectsToPlace(playerGiving, effects);
+            }
+            else {
+                effectList.assignRandomEffects(playerGiving, effects);
+            }
+        }
+
+        currentGame.checkEffectsReady();
     }
 
     // Returns the player the person will control based on the color they picked.
@@ -65,10 +93,11 @@ public class GameLauncher {
 
     // Opens a window for each player next to each other.
     private static void startTwoPlayer(game currentGame) {
-        // In Fog of War both windows are on the same screen, so the two windows share a handoff that
-        // keeps both boards covered between turns (see FogTurnHandoff). Without fog there is no handoff.
+        // In Fog of War, and in Random Effects games where the opponent's effects are hidden, both windows are on the
+        // same screen, so the two windows share a handoff that keeps both boards covered between turns (see FogTurnHandoff).
+        // In every other game there is no handoff.
         FogTurnHandoff handoff = null;
-        if (currentGame.isFogOfWar()) {
+        if (currentGame.isFogOfWar() || currentGame.isOpponentEffectsHidden()) {
             handoff = new FogTurnHandoff(currentGame);
         }
 
@@ -131,7 +160,7 @@ public class GameLauncher {
     }
 
     // Builds a window holding a board for the passed player and a status bar underneath.
-    // handoff is shared by both windows in two player Fog of War, and null otherwise.
+    // handoff is shared by both windows when the boards are covered between turns, and null otherwise.
     private static JFrame createWindow(game currentGame, player owner, boolean flipped, FogTurnHandoff handoff) {
         String title = "CS 67 Chess - " + currentGame.getColorName(owner);
         if (currentGame.isFogOfWar()) {
@@ -150,7 +179,7 @@ public class GameLauncher {
             window.add(boardPanel, BorderLayout.CENTER);
         }
 
-        // Two player Fog of War: the prompt banner goes above the board, and the cover card is
+        // Two player Fog of War or hidden effects: the prompt banner goes above the board, and the cover card is
         // stacked on top of the board so it shows in the middle of the board while it is covered.
         else {
             window.add(boardPanel.getPromptBanner(), BorderLayout.NORTH);

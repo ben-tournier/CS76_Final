@@ -3,6 +3,9 @@ package ui;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 
 import javax.swing.JButton;
 
@@ -16,6 +19,9 @@ public class SquareButton extends JButton {
     private static final Color SELECTED = new Color(246, 246, 105); // highlight for the selected square
     private static final Color FOG_LIGHT = new Color(95, 95, 100);  // hidden light squares (Fog of War)
     private static final Color FOG_DARK = new Color(70, 70, 75);    // hidden dark squares (Fog of War)
+    private static final Color EFFECT_MARKER = new Color(140, 60, 200); // dot on pieces that have an effect (Random Effects)
+
+    private boolean showEffectMarker = false; // true when the piece on this square has an effect
 
     private boolean hidden = false; // true when the square is covered by fog
 
@@ -84,6 +90,41 @@ public class SquareButton extends JButton {
     public void setHidden(boolean hidden) {
         this.hidden = hidden;
         updateBackground();
+    }
+
+    /**
+     * Shows or hides the effect marker (a purple dot in the corner) and sets the hover text.
+     *
+     * @param effectText the text to show when hovering, e.g. the piece's effects, or null to remove the marker
+     */
+    public void setEffectMarker(String effectText) {
+        showEffectMarker = effectText != null;
+        setToolTipText(effectText);
+        repaint();
+    }
+
+    /**
+     * Draws the square as normal, then the effect marker on top if the piece has an effect.
+     */
+    @Override
+    protected void paintComponent(Graphics graphics) {
+        super.paintComponent(graphics);
+
+        if (showEffectMarker == false) {
+            return;
+        }
+
+        Graphics2D graphics2D = (Graphics2D) graphics;
+        graphics2D.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+
+        int dotSize = Math.max(8, Math.min(getWidth(), getHeight()) / 5);
+        int x = getWidth() - dotSize - 3;
+        int y = 3;
+
+        graphics2D.setColor(EFFECT_MARKER);
+        graphics2D.fillOval(x, y, dotSize, dotSize);
+        graphics2D.setColor(Color.WHITE);
+        graphics2D.drawOval(x, y, dotSize, dotSize);
     }
 
     /**

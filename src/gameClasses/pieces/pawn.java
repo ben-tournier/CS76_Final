@@ -26,7 +26,7 @@ public class pawn extends piece {
         setPosition(row, col);
     }
 
-    public ArrayList<int[]> getVisibleTiles(board gameBoard) {
+    public ArrayList<int[]> getBaseMoves(board gameBoard) {
         ArrayList<int[]> validMovements = new ArrayList<int[]>();
 
         int rowChecking;
@@ -48,6 +48,11 @@ public class pawn extends piece {
         // The tile must be empty for it to be a possible move.
         rowChecking = pawnRow + 1 * directionIndicator;
         colChecking = pawnCol;
+
+        // A pawn on the last row has nowhere to go (this can happen with effects like Mimic or Necromancer).
+        if (rowChecking < 1 || rowChecking > numRows) {
+            return validMovements;
+        }
 
         pieceChecking = gameBoard.getPiece(rowChecking, colChecking);
         
@@ -113,8 +118,10 @@ public class pawn extends piece {
 
                     pawn pawnChecking = (pawn) gameBoard.getPiece(rowChecking, colChecking);
 
-                    if (pawnChecking.canBeTakenByEnPassant()) {}
+                    // Effects can stop the capture (e.g. Pacifist).
+                    if (pawnChecking.canBeTakenByEnPassant() && canCapture(pawnChecking) && pawnChecking.canBeCapturedBy(this)) {
                         validMovements.add(createArray(rowChecking + 1 * directionIndicator, colChecking));
+                    }
                 }
             }
         }
@@ -132,7 +139,8 @@ public class pawn extends piece {
 
                     pawn pawnChecking = (pawn) pieceChecking;
 
-                    if (pawnChecking.canBeTakenByEnPassant() == true) {
+                    // Effects can stop the capture (e.g. Pacifist).
+                    if (pawnChecking.canBeTakenByEnPassant() == true && canCapture(pawnChecking) && pawnChecking.canBeCapturedBy(this)) {
                         validMovements.add(createArray(rowChecking + 1 * directionIndicator, colChecking));
                     }
                 }
@@ -145,7 +153,7 @@ public class pawn extends piece {
     public boolean canDoubleMove() {return !hasMoved();}
 
     // Returns a copy of the pawn
-    public pawn copyPiece() {
+    public pawn copyBasePiece() {
         pawn copiedPawn = new pawn(getRow(), getCol());
 
         copiedPawn.hasMoved = this.hasMoved();

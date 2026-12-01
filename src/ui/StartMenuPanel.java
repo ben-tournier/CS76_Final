@@ -31,9 +31,8 @@ import javax.swing.SwingConstants;
  * The tiles are laid out in a grid and colored like board squares, so the
  * menu matches the look of the board.
  * <p>
- * "Fog of War" and "Random Effects" do not work yet. Those tiles are
- * placeholders for game modes and options from the README's
- * "Potential Changes" list. They can't be clicked and say "Coming soon".
+ * A tile given a {@code null} action becomes a "Coming soon" placeholder
+ * that can't be clicked.
  * <p>
  * This panel does NOT open the board itself. It runs the {@code onPlay}
  * action it is given, so whoever builds the menu decides what "Play" does.
@@ -62,16 +61,17 @@ public class StartMenuPanel extends JPanel {
      * @param onPlay what to do when "Play Classic" is clicked (e.g. open the board)
      * @param onFogOfWar what to do when "Fog of War" is clicked
      * @param onCustom what to do when "Custom Board" is clicked
+     * @param onEffects what to do when "Random Effects" is clicked (e.g. show the effects screen)
      * @param onOptions what to do when "Options" is clicked (e.g. show the options screen)
      * @param onQuit what to do when "Quit" is clicked (e.g. close the program)
      */
-    public StartMenuPanel(Runnable onPlay, Runnable onFogOfWar, Runnable onCustom, Runnable onOptions, Runnable onQuit) {
+    public StartMenuPanel(Runnable onPlay, Runnable onFogOfWar, Runnable onCustom, Runnable onEffects, Runnable onOptions, Runnable onQuit) {
         setLayout(new BorderLayout(0, 20)); // 20px gap between title and grid
         setBackground(BACKGROUND);
         setBorder(BorderFactory.createEmptyBorder(30, 30, 30, 30)); // padding around the edges
 
         add(createTitle(), BorderLayout.NORTH);
-        add(createTileGrid(onPlay, onFogOfWar, onCustom, onOptions, onQuit), BorderLayout.CENTER);
+        add(createTileGrid(onPlay, onFogOfWar, onCustom, onEffects, onOptions, onQuit), BorderLayout.CENTER);
     }
 
     /**
@@ -95,11 +95,12 @@ public class StartMenuPanel extends JPanel {
      * @param onPlay action for the "Play Classic" tile
      * @param onFogOfWar action for the "Fog of War" tile
      * @param onCustom action for the "Custom Board" tile
+     * @param onEffects action for the "Random Effects" tile
      * @param onOptions action for the "Options" tile
      * @param onQuit action for the "Quit" tile
      * @return the panel holding all the tiles
      */
-    private JPanel createTileGrid(Runnable onPlay, Runnable onFogOfWar, Runnable onCustom, Runnable onOptions, Runnable onQuit) {
+    private JPanel createTileGrid(Runnable onPlay, Runnable onFogOfWar, Runnable onCustom, Runnable onEffects, Runnable onOptions, Runnable onQuit) {
         // GridLayout(rows, cols, hgap, vgap): the gaps show the background
         // between tiles, like lines between squares.
         JPanel grid = new JPanel(new GridLayout(GRID_ROWS, GRID_COLS, 8, 8));
@@ -110,7 +111,7 @@ public class StartMenuPanel extends JPanel {
         grid.add(createTile("Play Classic", "Standard chess", onPlay));
         grid.add(createTile("Fog of War", "Only see where you can move", onFogOfWar));
         grid.add(createTile("Custom Board", "Choose the board size", onCustom));
-        grid.add(createTile("Random Effects", "Coming soon", null));
+        grid.add(createTile("Random Effects", "Pieces get special powers", onEffects));
         grid.add(createTile("Options", "Color and opponent", onOptions));
         grid.add(createTile("Quit", "Exit the game", onQuit));
 

@@ -23,7 +23,7 @@ public class rook extends piece {
     }
 
     // See abstract class for function description.
-    public ArrayList<int[]> getVisibleTiles(board gameBoard) {
+    public ArrayList<int[]> getBaseMoves(board gameBoard) {
         ArrayList<int[]> validMovements = new ArrayList<int[]>();
 
         piece[][] gameState = gameBoard.getBoardState();
@@ -85,7 +85,7 @@ public class rook extends piece {
         return validMovements;
     }
 
-    public rook copyPiece() {return new rook(pieceIsWhite(), getRow(), getCol());}
+    public rook copyBasePiece() {return new rook(pieceIsWhite(), getRow(), getCol());}
 
     // See abstract class for description.
     public BufferedImage getPieceImage() {

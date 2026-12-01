@@ -4,6 +4,8 @@ import java.util.ArrayList;
 
 import gameClasses.pieces.piece;
 import gameClasses.pieces.king;
+import gameClasses.effects.effectList;
+import gameClasses.effects.pieceEffect;
 
 // Holds everything that is shared between the board windows:
 //     The board, both players, whose turn it is, and if the game is over.
@@ -19,12 +21,20 @@ public class game {
 
     // When true, each player can only see the squares their pieces can move to (see fogOfWar).
     private boolean fogOfWarEnabled = false;
+
+    // When true, in Random Effects games each player can only see the effects on their own pieces.
+    private boolean opponentEffectsHidden = false;
     private String statusMessage = "White moves first";
 
     // Remembers if each side had a king when the game started.
     // Used so a side with no king (like in a test setup) does not instantly lose.
     private boolean whiteStartedWithKing;
     private boolean blackStartedWithKing;
+
+    // Random Effects games where the players choose their pieces: the effects each player still has to place.
+    // Nobody can move until both lists are empty. Both lists are empty in every other game.
+    private ArrayList<pieceEffect> whiteEffectsToPlace = new ArrayList<pieceEffect>();
+    private ArrayList<pieceEffect> blackEffectsToPlace = new ArrayList<pieceEffect>();
 
     // Code to run every time the game changes (e.g. each window redrawing itself).
     private ArrayList<Runnable> changeListeners = new ArrayList<Runnable>();
@@ -47,6 +57,8 @@ public class game {
 
         whiteStartedWithKing = kingIsOnBoard(true);
         blackStartedWithKing = kingIsOnBoard(false);
+
+        checkEffectsReady();
     }
 
     public board getBoard() {return gameBoard;}
@@ -59,9 +71,101 @@ public class game {
     public boolean isFogOfWar() {return fogOfWarEnabled;}
     public void setFogOfWar(boolean enabled) {fogOfWarEnabled = enabled;}
 
+    public boolean isOpponentEffectsHidden() {return opponentEffectsHidden;}
+    public void setOpponentEffectsHidden(boolean hidden) {opponentEffectsHidden = hidden;}
+
     // Returns true if it is the passed player's turn and the game is still going.
+    // Nobody can move while effects are still being placed.
     public boolean isPlayersTurn(player playerChecking) {
-        return gameIsOver == false && currentPlayer == playerChecking;
+        return gameIsOver == false && isPlacingEffects() == false && currentPlayer == playerChecking;
+    }
+
+    // The messages shown once every effect is on the board.
+    private static final String EFFECTS_READY_MESSAGE = "White moves first. Hover over a piece with a purple dot to see its effect";
+    private static final String HIDDEN_EFFECTS_READY_MESSAGE = "White moves first. Hover over a purple dot to see your effect. The opponent's are hidden";
+
+    // Gives the passed player effects to place on their own pieces before the game starts.
+    public void setEffectsToPlace(player placingPlayer, ArrayList<pieceEffect> effects) {
+        getEffectsToPlace(placingPlayer).clear();
+        getEffectsToPlace(placingPlayer).addAll(effects);
+        skipUnplaceableEffects(placingPlayer);
+    }
+
+    // Removes effects from the front of the player's list while none of their pieces can take them.
+    // e.g. asking for more Pacifists than the player has pieces (other than the king) would otherwise leave them stuck.
+    private void skipUnplaceableEffects(player placingPlayer) {
+        ArrayList<pieceEffect> effectsToPlace = getEffectsToPlace(placingPlayer);
+
+        while (effectsToPlace.size() > 0 && effectList.hasPieceForEffect(placingPlayer, effectsToPlace.get(0)) == false) {
+            effectsToPlace.remove(0);
+        }
+    }
+
+    // Returns the list of effects the passed player still has to place.
+    private ArrayList<pieceEffect> getEffectsToPlace(player placingPlayer) {
+        if (placingPlayer.controlsWhite()) {return whiteEffectsToPlace;}
+        return blackEffectsToPlace;
+    }
+
+    // Returns the next effect the passed player has to place, or null if they are done.
+    public pieceEffect getNextEffectToPlace(player placingPlayer) {
+        ArrayList<pieceEffect> effectsToPlace = getEffectsToPlace(placingPlayer);
+
+        if (effectsToPlace.size() == 0) {return null;}
+        return effectsToPlace.get(0);
+    }
+
+    // Returns how many effects the passed player still has to place.
+    public int getEffectsLeftToPlace(player placingPlayer) {return getEffectsToPlace(placingPlayer).size();}
+
+    // In Random Effects games, once every effect is on the board, tells the players how to find out what the effects are.
+    public void checkEffectsReady() {
+        if (isPlacingEffects() == false && anyPieceHasEffects()) {
+
+            if (opponentEffectsHidden) {
+                statusMessage = HIDDEN_EFFECTS_READY_MESSAGE;
+            }
+            else {
+                statusMessage = EFFECTS_READY_MESSAGE;
+            }
+        }
+    }
+
+    // Returns true if it is the passed player's turn to place effects, when the players take turns placing them.
+    // White places all of theirs first, then black. Only used when the boards are covered between turns (see FogTurnHandoff),
+    // otherwise both players place their effects at the same time.
+    public boolean isPlacingTurn(player playerChecking) {
+        if (getEffectsLeftToPlace(playerChecking) == 0) {return false;}
+        if (playerChecking.controlsWhite()) {return true;}
+
+        return whiteEffectsToPlace.size() == 0;
+    }
+
+    // Returns true if either player still has effects to place.
+    public boolean isPlacingEffects() {
+        return whiteEffectsToPlace.size() > 0 || blackEffectsToPlace.size() > 0;
+    }
+
+    // Gives the passed player's next effect to the passed piece.
+    // Returns false (and does nothing) if the piece is not theirs or the effect cannot go on it.
+    public boolean placeEffect(player placingPlayer, piece pieceChoosing) {
+        pieceEffect effect = getNextEffectToPlace(placingPlayer);
+
+        if (effect == null || pieceChoosing.pieceIsWhite() != placingPlayer.controlsWhite()) {
+            return false;
+        }
+
+        if (effectList.canGiveEffect(pieceChoosing, effect) == false) {
+            return false;
+        }
+
+        pieceChoosing.addEffect(effect.copyEffect());
+        getEffectsToPlace(placingPlayer).remove(0);
+        skipUnplaceableEffects(placingPlayer);
+
+        checkEffectsReady();
+        notifyListeners();
+        return true;
     }
 
     // Returns the player on the other side of the passed player.
@@ -192,6 +296,20 @@ public class game {
             for (piece tile : boardRow) {
 
                 if (tile instanceof king && tile.pieceIsWhite() == kingIsWhite) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    // Returns true if any piece on the board has an effect (see the effects folder).
+    private boolean anyPieceHasEffects() {
+        for (piece[] boardRow : gameBoard.getBoardState()) {
+            for (piece tile : boardRow) {
+
+                if (tile != null && tile.hasEffects()) {
                     return true;
                 }
             }
