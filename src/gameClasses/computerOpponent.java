@@ -76,7 +76,6 @@ public class computerOpponent {
 
                 clonedBoard.movePiece(clonedOpponentPlayer, clonedPiece, endingPosition);
                 if (clonedBoard.playerIsInCheck(clonedOpponentPlayer, clonedControlledPlayer)) {
-                    System.out.println("Cannot move " + clonedPiece + " at " + startingPosition[0] + ", " + startingPosition[1] + " to " + endingPosition[0] + ", " + endingPosition[1]);
                     continue;
                 }
                 

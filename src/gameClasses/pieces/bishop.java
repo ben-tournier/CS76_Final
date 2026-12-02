@@ -16,6 +16,7 @@ public class bishop extends piece {
     }
 
     public bishop(boolean isWhite, int row, int col) {
+        setColor(isWhite);
         setPosition(row, col);
     }
     

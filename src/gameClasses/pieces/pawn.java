@@ -150,6 +150,7 @@ public class pawn extends piece {
 
         copiedPawn.hasMoved = this.hasMoved();
         copiedPawn.isEnPassantValid = this.canBeTakenByEnPassant();
+        copiedPawn.setColor(this.pieceIsWhite());
 
         return copiedPawn;
     }

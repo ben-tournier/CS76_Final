@@ -15,15 +15,6 @@ public class board {
         boardState = new piece[boardSize][boardSize];
     }
 
-    // When implemented, this will determine if a game state is valid.
-    // Will return a boolean. true if valid state, false if invalid.
-    // This will be called when:
-    //     Determining if the game is over (there are no valid states)
-    //     Determining if piece moving is valid (e.g. if a move would result in the player being in check, then it is invalid)
-    public boolean isValidState() {
-        return true;
-    }
-
     // Returns a copy of the board state containing copies of the pieces.
     // Will be used for testing a state's validity without losing the original state.
     public piece[][] copyBoardState() {
