@@ -59,7 +59,7 @@ public class StartMenuFrame extends JFrame {
         screenHolder.add(new StartMenuPanel(this::startClassicGame, this::startFogOfWarGame, this::showCustomBoard,
                 this::showOptions, this::dispose), MENU_SCREEN);
         screenHolder.add(new OptionsPanel(options, this::showMenu), OPTIONS_SCREEN);
-        screenHolder.add(new CustomBoardPanel(this::startCustomGame, this::showMenu), CUSTOM_BOARD_SCREEN);
+        screenHolder.add(new CustomBoardPanel(options, this::startCustomGame, this::showMenu), CUSTOM_BOARD_SCREEN);
         add(screenHolder);
 
         pack();                      // size the window to fit the menu
