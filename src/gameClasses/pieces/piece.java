@@ -15,6 +15,8 @@ public abstract class piece {
     private int row;
     private int col;
 
+    protected int pieceValue;
+
     // When implemented, will generate the tiles that the piece can see.
     // Will return as an ArrayList containing containing int arrays of length 2.
     // This will not take into consideration if the board state created by moving to a location would be valid.
@@ -63,4 +65,6 @@ public abstract class piece {
 
     public boolean hasMoved() {return hasMoved;}
     public void moved() {hasMoved = true;}
+
+    public int getValue() {return this.pieceValue;}
 }

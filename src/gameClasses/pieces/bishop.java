@@ -13,10 +13,13 @@ public class bishop extends piece {
 
     public bishop(int row, int col) {
         setPosition(row, col);
+        this.pieceValue = 3;
     }
 
     public bishop(boolean isWhite, int row, int col) {
+        setColor(isWhite);
         setPosition(row, col);
+        this.pieceValue = 3;
     }
     
     // See abstract class for function description.

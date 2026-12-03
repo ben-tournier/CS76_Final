@@ -7,9 +7,9 @@ import java.awt.Toolkit;
 
 import javax.swing.JPanel;
 
+import gameClasses.board;
 import gameClasses.fogOfWar;
 import gameClasses.game;
-import gameClasses.board;
 import gameClasses.player;
 import gameClasses.pieces.piece;
 import gameClasses.pieces.king;
@@ -245,8 +245,8 @@ public class PlayerBoardPanel extends JPanel {
                 if (Math.abs(newCol - oldCol) >= 2) {
                     currentGame.performCastle(pieceMoving, newPosition);
                     clearSelection();
+                    return;
                 }
-                return;
             }
 
             clearSelection();
@@ -263,7 +263,27 @@ public class PlayerBoardPanel extends JPanel {
 
             selected = square;
             square.setSelected(true);
-            moveableTiles = clickedPiece.getVisibleTiles(currentGame.getBoard());
+            ArrayList<int[]> moveableTilesCandidates;
+            moveableTilesCandidates = clickedPiece.getVisibleTiles(currentGame.getBoard());
+
+            for (int[] destinationPosition : moveableTilesCandidates) {
+                board boardClone = currentGame.getBoard().copyBoard();
+                piece clonePieceMoving = boardClone.getPiece(selected.getPosition());
+
+                player clonedMovingPlayer = currentGame.getCurrentPlayer().copyPlayer();
+                player clonedWaitingPlayer = currentGame.getCurrentPlayer().getOpponent().copyPlayer();
+
+                clonedMovingPlayer.connectOpponent(clonedWaitingPlayer);
+                clonedWaitingPlayer.connectOpponent(clonedMovingPlayer);
+
+                clonedMovingPlayer.getPieces(boardClone.getBoardState());
+                clonedWaitingPlayer.getPieces(boardClone.getBoardState());
+
+                boardClone.movePiece(clonedWaitingPlayer, clonePieceMoving, destinationPosition);
+                if (boardClone.playerIsInCheck(clonedWaitingPlayer, clonedMovingPlayer) == false) {
+                    moveableTiles.add(destinationPosition);
+                }
+            }
 
             statusPanel.showMessage("Selected " + square.getSquareName());
             return;

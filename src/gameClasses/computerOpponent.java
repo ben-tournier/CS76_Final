@@ -1,9 +1,7 @@
 package gameClasses;
 
-import java.util.ArrayList;
-import java.util.Random;
-
 import gameClasses.pieces.piece;
+import java.util.ArrayList;
 
 // A simple automated opponent that controls one of the players in a game.
 // Currently it captures a piece if it can, otherwise it makes a random move.
@@ -12,7 +10,6 @@ public class computerOpponent {
     private game currentGame;
     private player controlledPlayer;
     private player opponentPlayer;
-    private Random random = new Random();
 
     public computerOpponent(game currentGame, player controlledPlayer, player opponentPlayer) {
         this.currentGame = currentGame;
@@ -48,8 +45,8 @@ public class computerOpponent {
     public int[][] chooseMove() {
         board gameBoard = currentGame.getBoard();
 
-        ArrayList<int[][]> allMoves = new ArrayList<int[][]>();
-        ArrayList<int[][]> captureMoves = new ArrayList<int[][]>();
+        ArrayList<int[][]> bestMoves = new ArrayList<int[][]>();
+        int bestMoveScore = -1000;
 
         // Iterating through each of the computer's pieces.
         for (piece pieceChecking : controlledPlayer.getPieces()) {
@@ -62,45 +59,98 @@ public class computerOpponent {
 
             // Iterating through the tiles the piece can see.
             for (int[] endingPosition : pieceChecking.getVisibleTiles(gameBoard)) {
-                board clonedBoard = gameBoard.copyBoard();
-                piece clonedPiece = clonedBoard.getPiece(startingPosition);
+                board clonedBoardDepth1 = gameBoard.copyBoard();
+                piece clonedPieceDepth1 = clonedBoardDepth1.getPiece(startingPosition);
 
-                player clonedControlledPlayer = controlledPlayer.copyPlayer();
-                player clonedOpponentPlayer = opponentPlayer.copyPlayer();
+                player clonedControlledPlayerDepth1 = controlledPlayer.copyPlayer();
+                player clonedOpponentPlayerDepth1 = opponentPlayer.copyPlayer();
 
-                clonedControlledPlayer.connectOpponent(clonedOpponentPlayer);
-                clonedOpponentPlayer.connectOpponent(clonedControlledPlayer);
+                clonedControlledPlayerDepth1.connectOpponent(clonedOpponentPlayerDepth1);
+                clonedOpponentPlayerDepth1.connectOpponent(clonedControlledPlayerDepth1);
 
-                clonedControlledPlayer.getPieces(clonedBoard.getBoardState());
-                clonedOpponentPlayer.getPieces(clonedBoard.getBoardState());
+                clonedControlledPlayerDepth1.getPieces(clonedBoardDepth1.getBoardState());
+                clonedOpponentPlayerDepth1.getPieces(clonedBoardDepth1.getBoardState());
 
-                clonedBoard.movePiece(clonedOpponentPlayer, clonedPiece, endingPosition);
-                if (clonedBoard.playerIsInCheck(clonedOpponentPlayer, clonedControlledPlayer)) {
-                    System.out.println("Cannot move " + clonedPiece + " at " + startingPosition[0] + ", " + startingPosition[1] + " to " + endingPosition[0] + ", " + endingPosition[1]);
+                clonedBoardDepth1.movePiece(clonedOpponentPlayerDepth1, clonedPieceDepth1, endingPosition);
+                if (clonedBoardDepth1.playerIsInCheck(clonedOpponentPlayerDepth1, clonedControlledPlayerDepth1) == true) {
                     continue;
                 }
                 
-                int[][] move = new int[2][];
-                move[0] = startingPosition;
-                move[1] = endingPosition;
+                int worstOutcome = 1000;
 
-                allMoves.add(move);
+                // If the bot sees a move that checkmates the opponent, break the search and return that move.
+                // Checkmate requires check, so only run the expensive isGameOver search when the opponent is in check.
+                // This also keeps a stalemate (no moves, but not in check) from being treated as a win.
+                if (clonedBoardDepth1.playerIsInCheck(clonedControlledPlayerDepth1, clonedOpponentPlayerDepth1)
+                        && clonedBoardDepth1.isGameOver(clonedControlledPlayerDepth1, clonedOpponentPlayerDepth1)) {
+                    return new int[][] {startingPosition, endingPosition};
+                }
 
-                // If there is an opponent's piece on the tile this move is a capture.
-                if (gameBoard.getPiece(endingPosition) != null) {
-                    captureMoves.add(move);
+                // Tracks whether the opponent has at least one legal reply (if not, the move is a stalemate).
+                boolean opponentHasLegalReply = false;
+
+                // Iterate through each of the opponent's moves to find the best they could make (worst case scenario)
+                for (piece opponentPiece : clonedOpponentPlayerDepth1.getPieces()) {
+                    for (int[] potentialDestination : opponentPiece.getVisibleTiles(clonedBoardDepth1)) {
+                        board clonedBoardDepth2 = clonedBoardDepth1.copyBoard();
+                        piece clonedPieceDepth2 = clonedBoardDepth2.getPiece(opponentPiece.getPosition());
+
+                        player clonedControlledPlayerDepth2 = clonedControlledPlayerDepth1.copyPlayer();
+                        player clonedOpponentPlayerDepth2 = clonedOpponentPlayerDepth1.copyPlayer();
+
+                        clonedControlledPlayerDepth2.connectOpponent(clonedOpponentPlayerDepth2);
+                        clonedOpponentPlayerDepth2.connectOpponent(clonedControlledPlayerDepth2);
+
+                        clonedControlledPlayerDepth2.getPieces(clonedBoardDepth2.getBoardState());
+                        clonedOpponentPlayerDepth2.getPieces(clonedBoardDepth2.getBoardState());
+
+                        clonedBoardDepth2.movePiece(clonedControlledPlayerDepth2, clonedPieceDepth2, potentialDestination);
+
+                        // Skipping replies that would leave the opponent's own king in check, since they are not legal.
+                        if (clonedBoardDepth2.playerIsInCheck(clonedControlledPlayerDepth2, clonedOpponentPlayerDepth2)) {
+                            continue;
+                        }
+
+                        opponentHasLegalReply = true;
+
+                        // If the opponent could respond with a move that is checkmate, set the worst score to -999.
+                        // Only checking for checkmate when the computer is actually in check, for speed and so stalemate is not counted as a loss.
+                        if (clonedBoardDepth2.playerIsInCheck(clonedOpponentPlayerDepth2, clonedControlledPlayerDepth2)
+                                && clonedBoardDepth2.isGameOver(clonedOpponentPlayerDepth2, clonedControlledPlayerDepth2)) {
+                            worstOutcome = -999;
+                        }
+
+                        else {
+                            int outcomeScore = clonedControlledPlayerDepth2.getBoardValue() - clonedOpponentPlayerDepth2.getBoardValue();
+                            if (outcomeScore < worstOutcome) {
+                                worstOutcome = outcomeScore;
+                            }
+                        }
+
+                    }
+                }
+
+                // If the opponent has no legal reply and was not checkmated above, the move causes a stalemate (a draw), so score it as even.
+                if (opponentHasLegalReply == false) {
+                    worstOutcome = 0;
+                }
+
+                // System.out.println("Moving" + clonedPiece + " at " + startingPosition[0] + ", " + startingPosition[1] + " to " + endingPosition[0] + ", " + endingPosition[1] + " gives value of " + moveScore);
+                if (worstOutcome > bestMoveScore) {
+                    bestMoves.clear();
+                    bestMoves.add(new int[][] {startingPosition, endingPosition});
+
+                    bestMoveScore = worstOutcome;
+                }
+
+                else if (worstOutcome == bestMoveScore) {
+                    bestMoves.add(new int[][] {startingPosition, endingPosition});
                 }
             }
         }
 
-        if (captureMoves.size() > 0) {
-            return captureMoves.get(random.nextInt(captureMoves.size()));
-        }
-
-        if (allMoves.size() > 0) {
-            return allMoves.get(random.nextInt(allMoves.size()));
-        }
-
-        return null;
+        int totalBestMoves = bestMoves.size();
+        int moveChoosing = Math.max((int) (Math.random() * totalBestMoves), 0);
+        return bestMoves.get(moveChoosing);
     }
 }

@@ -6,17 +6,20 @@ import java.util.ArrayList;
 import java.awt.image.BufferedImage;
 
 import javax.imageio.ImageIO;
+
 import gameClasses.board;
 
 public class queen extends piece {
 
     public queen(int row, int col) {
         setPosition(row, col);
+        this.pieceValue = 9;
     }
 
     public queen(boolean isWhite, int row, int col) {
         setColor(isWhite);
         setPosition(row, col);
+        this.pieceValue = 9;
     }
     
     // See abstract class for function description.
@@ -81,7 +84,7 @@ public class queen extends piece {
         return validMovements;
     }
 
-    public queen copyPiece() {return new queen(pieceIsWhite(), getRow(), getCol());}
+    public queen copyPiece() {return new queen(this.pieceIsWhite(), getRow(), getCol());}
 
     // See abstract class for description.
     public BufferedImage getPieceImage() {

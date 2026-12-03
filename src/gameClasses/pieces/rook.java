@@ -20,6 +20,7 @@ public class rook extends piece {
     public rook(boolean isWhite, int row, int col) {
         setColor(isWhite);
         setPosition(row, col);
+        this.pieceValue = 5;
     }
 
     // See abstract class for function description.
@@ -85,7 +86,13 @@ public class rook extends piece {
         return validMovements;
     }
 
-    public rook copyPiece() {return new rook(pieceIsWhite(), getRow(), getCol());}
+    public rook copyPiece() {
+        rook rookReturning = new rook(this.pieceIsWhite(), this.getRow(), this.getCol());
+        
+        if (this.hasMoved() == true) {rookReturning.moved();}
+
+        return rookReturning;
+    }
 
     // See abstract class for description.
     public BufferedImage getPieceImage() {

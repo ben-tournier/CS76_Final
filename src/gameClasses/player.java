@@ -84,4 +84,14 @@ public class player {
 
     public void connectOpponent(player playerConnecting) {connectedPlayer = playerConnecting;}
     public player getOpponent() {return connectedPlayer;}
+
+    public int getBoardValue() {
+        int totalPieceValue = 0;
+
+        for (piece piece : playerPieces) {
+            totalPieceValue += piece.getValue();
+        }
+
+        return totalPieceValue;
+    }
 }
