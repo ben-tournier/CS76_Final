@@ -1,9 +1,10 @@
 package gameClasses;
 
-import gameClasses.pieces.piece;
+import java.util.ArrayList;
+
 import gameClasses.pieces.king;
 import gameClasses.pieces.pawn;
-import java.util.ArrayList;
+import gameClasses.pieces.piece;
 
 public class board {
     piece[][] boardState;

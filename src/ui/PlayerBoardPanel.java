@@ -7,9 +7,9 @@ import java.awt.Toolkit;
 
 import javax.swing.JPanel;
 
+import gameClasses.board;
 import gameClasses.fogOfWar;
 import gameClasses.game;
-import gameClasses.board;
 import gameClasses.player;
 import gameClasses.pieces.piece;
 import gameClasses.pieces.king;
@@ -245,8 +245,8 @@ public class PlayerBoardPanel extends JPanel {
                 if (Math.abs(newCol - oldCol) >= 2) {
                     currentGame.performCastle(pieceMoving, newPosition);
                     clearSelection();
+                    return;
                 }
-                return;
             }
 
             clearSelection();

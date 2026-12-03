@@ -4,21 +4,23 @@ import java.util.ArrayList;
 
 import javax.imageio.ImageIO;
 
+import gameClasses.board;
+
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-
-import gameClasses.board;
 
 public class knight extends piece {
 
     public knight(int row, int col) {
         setPosition(row, col);
+        this.pieceValue = 3;
     }
 
     public knight(boolean isWhite, int row, int col) {
         setColor(isWhite);
         setPosition(row, col);
+        this.pieceValue = 3;
     }
     
     // See abstract class for function description.

@@ -1,9 +1,7 @@
 package gameClasses;
 
-import java.util.ArrayList;
-import java.util.Random;
-
 import gameClasses.pieces.piece;
+import java.util.ArrayList;
 
 // A simple automated opponent that controls one of the players in a game.
 // Currently it captures a piece if it can, otherwise it makes a random move.
@@ -12,7 +10,6 @@ public class computerOpponent {
     private game currentGame;
     private player controlledPlayer;
     private player opponentPlayer;
-    private Random random = new Random();
 
     public computerOpponent(game currentGame, player controlledPlayer, player opponentPlayer) {
         this.currentGame = currentGame;
@@ -48,8 +45,8 @@ public class computerOpponent {
     public int[][] chooseMove() {
         board gameBoard = currentGame.getBoard();
 
-        ArrayList<int[][]> allMoves = new ArrayList<int[][]>();
-        ArrayList<int[][]> captureMoves = new ArrayList<int[][]>();
+        ArrayList<int[][]> bestMoves = new ArrayList<int[][]>();
+        int bestMoveScore = -999;
 
         // Iterating through each of the computer's pieces.
         for (piece pieceChecking : controlledPlayer.getPieces()) {
@@ -78,28 +75,25 @@ public class computerOpponent {
                 if (clonedBoard.playerIsInCheck(clonedOpponentPlayer, clonedControlledPlayer)) {
                     continue;
                 }
-                
-                int[][] move = new int[2][];
-                move[0] = startingPosition;
-                move[1] = endingPosition;
+                else {
+                    int moveScore = clonedControlledPlayer.getBoardValue() - clonedOpponentPlayer.getBoardValue();
+                    // System.out.println("Moving" + clonedPiece + " at " + startingPosition[0] + ", " + startingPosition[1] + " to " + endingPosition[0] + ", " + endingPosition[1] + " gives value of " + moveScore);
+                    if (moveScore > bestMoveScore) {
+                        bestMoves.clear();
+                        bestMoves.add(new int[][] {startingPosition, endingPosition});
 
-                allMoves.add(move);
+                        bestMoveScore = moveScore;
+                    }
 
-                // If there is an opponent's piece on the tile this move is a capture.
-                if (gameBoard.getPiece(endingPosition) != null) {
-                    captureMoves.add(move);
+                    else if (moveScore == bestMoveScore) {
+                        bestMoves.add(new int[][] {startingPosition, endingPosition});
+                    }
                 }
             }
         }
 
-        if (captureMoves.size() > 0) {
-            return captureMoves.get(random.nextInt(captureMoves.size()));
-        }
-
-        if (allMoves.size() > 0) {
-            return allMoves.get(random.nextInt(allMoves.size()));
-        }
-
-        return null;
+        int totalBestMoves = bestMoves.size();
+        int moveChoosing = Math.max((int) (Math.random() * totalBestMoves) - 1, 0);
+        return bestMoves.get(moveChoosing);
     }
 }

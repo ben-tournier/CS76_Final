@@ -20,6 +20,7 @@ public class rook extends piece {
     public rook(boolean isWhite, int row, int col) {
         setColor(isWhite);
         setPosition(row, col);
+        this.pieceValue = 5;
     }
 
     // See abstract class for function description.

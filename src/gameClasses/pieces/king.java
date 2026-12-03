@@ -15,11 +15,13 @@ public class king extends piece {
 
     public king(int row, int col) {
         setPosition(row, col);
+        this.pieceValue = 25;
     }
 
     public king(boolean isWhite, int row, int col) {
         setColor(isWhite);
         setPosition(row, col);
+        this.pieceValue = 25;
     }
     
     // See abstract class for function description.
