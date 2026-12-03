@@ -21,15 +21,11 @@ A game built in Java by Christian, Ben, and Elliott.
 
 ## TODO for next class
 
-1. Setup the game start board state (Thurs?) Start on stronger computer versus gamemode. very general setup is already made in computerOpponent. java (Thurs) (Christian)
+1.  (Christian)
 
-The current computer mode is very basic and essentially: 
-    1. Figures out all moves and seperates them into capture moves and non capture moves
-    2. Chooses a capture move at random, if none exsist it chooses a non capture move at random
+2.   (Ben)
 
-2. clean up UI, potentially setup start to effects section (death square, board rotation, etc.), look into and maybe add options to select playing as black / white / random  (Ben)
-
-3. Get a start on fog of war gamemode (Elliott)
+3.  (Elliott)
 
 # Things that need implemented (Christian notes)
 
@@ -58,3 +54,13 @@ The current computer mode is very basic and essentially:
 18. mimic - on turn it moves like the last piece you moved as well as its own moves 
 19. time anchor - mark the anchors starting square. you may replace a turn to move the piece back to that square
 20. Drafting? players take turns selecting from 6 random mutations and choose what pieces to put them on. the other player does not know about what mutations each piece has but does know what the mutations the opponent has are. 
+
+
+# Ben change notes 12/3/26
+
+Added five different effects that can be added to pieces.
+they show up with a purple dot and you should read what the special ability that they gain is.
+There should be a setting allowing you to choose wether the ability is randomly assigned to pieces or chosen 
+The menu should also have an option as to weather or not you can see the opponents abilities and characters changed. 
+number menus to choose how many of each ability are able to be had. 
+I have not tested a bunch of potentially missing abilities or capping how many abilities can be had. 
