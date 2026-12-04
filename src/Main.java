@@ -25,29 +25,30 @@ public class Main {
 
     // Classic mode always uses the standard 8x8 board.
     private static void startClassicGame(GameOptions options) {
-        startGame(8, options, false, false);
+        startGame(8, options, false, boardSetup.PieceAmount.NORMAL, false);
     }
 
-    // Custom board mode uses the size the user picked in the menu.
+    // Custom board mode uses the size and piece amount the user picked in the menu.
     private static void startCustomGame(int boardSize, GameOptions options) {
-        startGame(boardSize, options, false, false);
+        startGame(boardSize, options, false, options.getPieceAmount(), false);
     }
 
     // Fog of War mode: a standard 8x8 board where each player only sees what their pieces can move to.
     private static void startFogOfWarGame(GameOptions options) {
-        startGame(8, options, true, false);
+        startGame(8, options, true, boardSetup.PieceAmount.NORMAL, false);
     }
 
     // Random Effects mode: a standard 8x8 board where both sides get the same random effects on random pieces.
     private static void startEffectsGame(GameOptions options) {
-        startGame(8, options, false, true);
+        startGame(8, options, false, boardSetup.PieceAmount.NORMAL, true);
     }
 
     // Sets up a board of the passed size and the players, then opens the chess board window.
     // Used by classic mode (size 8), Fog of War (size 8) and the custom board mode (size chosen by the user).
     // The options hold the mode and color picked on the options screen. fogOfWar turns on Fog of War mode.
+    // pieceAmount decides how many pieces each player starts with.
     // withEffects picks the effects for a Random Effects game, which GameLauncher then hands out.
-    private static void startGame(int boardSize, GameOptions options, boolean fogOfWar, boolean withEffects) {
+    private static void startGame(int boardSize, GameOptions options, boolean fogOfWar, boardSetup.PieceAmount pieceAmount, boolean withEffects) {
         board gameBoard = new board(boardSize);
         player player1 = new player(true);
         player player2 = new player(false);
@@ -55,53 +56,9 @@ public class Main {
         player1.connectOpponent(player2);
         player2.connectOpponent(player1);
 
-        for (int col=1; col<=8; col++) {
-            pawn newWhitePawn = new pawn(2, col);
-            pawn newBlackPawn = new pawn(7, col);
-
-            gameBoard.spawnPiece(newWhitePawn, player1, newWhitePawn.getPosition());
-            gameBoard.spawnPiece(newBlackPawn, player2, newBlackPawn.getPosition());
-
-            if (col == 1 || col == 8) {
-                rook newWhiteRook = new rook(1, col);
-                rook newBlackRook = new rook(8, col);
-
-                gameBoard.spawnPiece(newWhiteRook, player1, newWhiteRook.getPosition());
-                gameBoard.spawnPiece(newBlackRook, player2, newBlackRook.getPosition());
-            }
-
-            if (col == 2 || col == 7) {
-                knight newWhiteKnight = new knight(1, col);
-                knight newBlackKnight = new knight(8, col);
-
-                gameBoard.spawnPiece(newWhiteKnight, player1, newWhiteKnight.getPosition());
-                gameBoard.spawnPiece(newBlackKnight, player2, newBlackKnight.getPosition());
-            }
-
-            if (col == 3 || col == 6) {
-                bishop newWhiteBishop = new bishop(1, col);
-                bishop newBlackBishop = new bishop(8, col);
-
-                gameBoard.spawnPiece(newWhiteBishop, player1, newWhiteBishop.getPosition());
-                gameBoard.spawnPiece(newBlackBishop, player2, newBlackBishop.getPosition());
-            }
-
-            if (col == 4) {
-                queen newWhiteQueen = new queen(1, col);
-                king newBlackKing = new king(8, col);
-
-                gameBoard.spawnPiece(newWhiteQueen, player1, newWhiteQueen.getPosition());
-                gameBoard.spawnPiece(newBlackKing, player2, newBlackKing.getPosition());
-            }
-
-            if (col == 5) {
-                king newWhiteKing = new king(1, col);
-                queen newBlackQueen = new queen(8, col);
-
-                gameBoard.spawnPiece(newWhiteKing, player1, newWhiteKing.getPosition());
-                gameBoard.spawnPiece(newBlackQueen, player2, newBlackQueen.getPosition());
-            }
-        }
+        // Places both armies. The number and type of pieces scale with the board size and the
+        // amount picked (see boardSetup). Normal on an 8x8 board is the standard starting position.
+        boardSetup.setUpPieces(gameBoard, player1, player2, pieceAmount);
 
         // The effects both players get this game. Empty if this is not a Random Effects game.
         ArrayList<pieceEffect> pickedEffects = new ArrayList<pieceEffect>();

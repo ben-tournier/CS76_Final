@@ -19,6 +19,8 @@ public abstract class piece {
     // The special effects on this piece (see the effects folder). Empty in normal games.
     private ArrayList<pieceEffect> effects = new ArrayList<pieceEffect>();
 
+    protected int pieceValue;
+
     // When implemented, will generate the tiles that the piece can see using its normal chess movement.
     // Will return as an ArrayList containing containing int arrays of length 2.
     // This will not take into consideration if the board state created by moving to a location would be valid.
@@ -133,4 +135,6 @@ public abstract class piece {
         }
         return true;
     }
+
+    public int getValue() {return this.pieceValue;}
 }

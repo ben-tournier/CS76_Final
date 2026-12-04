@@ -66,7 +66,7 @@ public class StartMenuFrame extends JFrame {
         screenHolder.add(new StartMenuPanel(this::startClassicGame, this::startFogOfWarGame, this::showCustomBoard,
                 this::showEffects, this::showOptions, this::dispose), MENU_SCREEN);
         screenHolder.add(new OptionsPanel(options, this::showMenu), OPTIONS_SCREEN);
-        screenHolder.add(new CustomBoardPanel(this::startCustomGame, this::showMenu), CUSTOM_BOARD_SCREEN);
+        screenHolder.add(new CustomBoardPanel(options, this::startCustomGame, this::showMenu), CUSTOM_BOARD_SCREEN);
         screenHolder.add(new EffectsPanel(options, this::startEffectsGame, this::showEffectSettings, this::showMenu), EFFECTS_SCREEN);
         screenHolder.add(new EffectSettingsPanel(options, this::showEffects), EFFECT_SETTINGS_SCREEN);
         add(screenHolder);

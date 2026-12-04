@@ -4,6 +4,7 @@ import java.util.HashMap;
 
 import gameClasses.effects.effectList;
 import gameClasses.effects.pieceEffect;
+import gameClasses.boardSetup;
 
 // Holds the choices made on the options screen.
 // The start menu keeps one of these and passes it to the game when it starts.
@@ -66,4 +67,10 @@ public class GameOptions {
 
     public void setAssignChoice(AssignChoice newAssignChoice) {assignChoice = newAssignChoice;}
     public void setOpponentEffectsChoice(OpponentEffectsChoice newOpponentEffectsChoice) {opponentEffectsChoice = newOpponentEffectsChoice;}
+
+    // How many pieces to start with, picked on the custom board screen. Only used by Custom Board games.
+    private boardSetup.PieceAmount pieceAmount = boardSetup.PieceAmount.NORMAL;
+
+    public boardSetup.PieceAmount getPieceAmount() {return pieceAmount;}
+    public void setPieceAmount(boardSetup.PieceAmount newPieceAmount) {pieceAmount = newPieceAmount;}
 }

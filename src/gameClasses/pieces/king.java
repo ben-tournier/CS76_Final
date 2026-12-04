@@ -15,11 +15,13 @@ public class king extends piece {
 
     public king(int row, int col) {
         setPosition(row, col);
+        this.pieceValue = 25;
     }
 
     public king(boolean isWhite, int row, int col) {
         setColor(isWhite);
         setPosition(row, col);
+        this.pieceValue = 25;
     }
     
     // See abstract class for function description.
@@ -124,7 +126,10 @@ public class king extends piece {
 
     public king copyBasePiece() {
         king kingReturning = new king(pieceIsWhite(), getRow(), getCol());
+
         kingReturning.setOwner(this.owner);
+        if (this.hasMoved() == true) {kingReturning.moved();}
+        
         return kingReturning;
     }
 

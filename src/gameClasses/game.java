@@ -221,7 +221,6 @@ public class game {
         int newKingCol = newPosition[1];
         int newOtherCol;
 
-        System.out.println("King moved to " + kingRow  + ", " + newKingCol);
         gameBoard.movePiece(waitingPlayer, kingMoving, newPosition);
 
         if (newKingCol - 1 < gameBoard.getBoardSize() - newKingCol) {
@@ -234,7 +233,6 @@ public class game {
             newOtherCol = newKingCol - 1;
         }
 
-        System.out.println(pieceCastling + " moved to " + kingRow + ", " + newOtherCol);
         gameBoard.movePiece(waitingPlayer, pieceCastling, kingRow, newOtherCol);
 
         statusMessage = getColorName(movingPlayer) + " castled to " + getSquareName(newPosition);
@@ -323,4 +321,6 @@ public class game {
         char file = (char) ('a' + position[1] - 1);
         return "" + file + position[0];
     }
+
+    // private player getCurrentPlayer() {return currentPlayer;}
 }

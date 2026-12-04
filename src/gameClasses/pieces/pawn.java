@@ -4,10 +4,11 @@ import java.util.ArrayList;
 
 import javax.imageio.ImageIO;
 
+import gameClasses.board;
+
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
-import gameClasses.board;
 
 //  To Do:
 //      Implement getVisibleTiles
@@ -20,10 +21,11 @@ import gameClasses.board;
 //          Ensure there is a separate function to differentiate the tiles a pawn can see vs tiles the pawn can attack.
 
 public class pawn extends piece {
-    private boolean isEnPassantValid = false; // Represents if this piece can be taken by 
+    private boolean isEnPassantValid = false; // Represents if this piece can be taken by
 
     public pawn(int row, int col) {
         setPosition(row, col);
+        this.pieceValue = 1;
     }
 
     public ArrayList<int[]> getBaseMoves(board gameBoard) {
@@ -158,6 +160,7 @@ public class pawn extends piece {
 
         copiedPawn.hasMoved = this.hasMoved();
         copiedPawn.isEnPassantValid = this.canBeTakenByEnPassant();
+        copiedPawn.setColor(this.pieceIsWhite());
 
         return copiedPawn;
     }
