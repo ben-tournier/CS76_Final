@@ -115,8 +115,9 @@ public class pawn extends piece {
 
                     pawn pawnChecking = (pawn) gameBoard.getPiece(rowChecking, colChecking);
 
-                    if (pawnChecking.canBeTakenByEnPassant()) {}
+                    if (pawnChecking.canBeTakenByEnPassant()) {
                         validMovements.add(createArray(rowChecking + 1 * directionIndicator, colChecking));
+                    }
                 }
             }
         }

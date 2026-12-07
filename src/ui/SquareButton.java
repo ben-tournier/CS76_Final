@@ -16,8 +16,14 @@ public class SquareButton extends JButton {
     private static final Color SELECTED = new Color(246, 246, 105); // highlight for the selected square
     private static final Color FOG_LIGHT = new Color(95, 95, 100);  // hidden light squares (Fog of War)
     private static final Color FOG_DARK = new Color(70, 70, 75);    // hidden dark squares (Fog of War)
+    private static final Color MOVE_LIGHT = new Color(170, 215, 120);  // light squares the selected piece can move to
+    private static final Color MOVE_DARK = new Color(115, 170, 75);    // dark squares the selected piece can move to
+    private static final Color CHECK_LIGHT = new Color(235, 110, 100); // light square under a king in check
+    private static final Color CHECK_DARK = new Color(200, 65, 55);    // dark square under a king in check
 
-    private boolean hidden = false; // true when the square is covered by fog
+    private boolean hidden = false;     // true when the square is covered by fog
+    private boolean moveTarget = false; // true when the selected piece can move here
+    private boolean inCheck = false;    // true when this square holds a king that is in check
 
     private final int row;
     private final int col;
@@ -87,6 +93,26 @@ public class SquareButton extends JButton {
     }
 
     /**
+     * Marks this square as one the selected piece can move to (shown in green).
+     *
+     * @param moveTarget true to highlight the square green, false to remove the highlight
+     */
+    public void setMoveTarget(boolean moveTarget) {
+        this.moveTarget = moveTarget;
+        updateBackground();
+    }
+
+    /**
+     * Marks this square as holding a king that is in check (shown in red).
+     *
+     * @param inCheck true to highlight the square red, false to remove the highlight
+     */
+    public void setInCheck(boolean inCheck) {
+        this.inCheck = inCheck;
+        updateBackground();
+    }
+
+    /**
      * @return true if this square is currently covered by fog
      */
     public boolean isHidden() {
@@ -94,14 +120,24 @@ public class SquareButton extends JButton {
     }
 
     /**
-     * Picks the background color: fog if hidden, yellow if selected, otherwise the normal square color.
+     * Picks the background color, in order of priority:
+     * fog if hidden, yellow if selected, red if a king in check, green if a move target,
+     * otherwise the normal square color.
      */
     private void updateBackground() {
+        boolean dark = baseColor == DARK;
+
         if (hidden) {
-            setBackground(baseColor == DARK ? FOG_DARK : FOG_LIGHT);
+            setBackground(dark ? FOG_DARK : FOG_LIGHT);
         }
         else if (isSelected()) {
             setBackground(SELECTED);
+        }
+        else if (inCheck) {
+            setBackground(dark ? CHECK_DARK : CHECK_LIGHT);
+        }
+        else if (moveTarget) {
+            setBackground(dark ? MOVE_DARK : MOVE_LIGHT);
         }
         else {
             setBackground(baseColor);
