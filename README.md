@@ -1,66 +1,58 @@
-# CS 67 Final Project
+# CS 67 Final Project: Chess with Special Effects
 
-A game built in Java by Christian, Ben, and Elliott.
+A chess game built in Java by Christian, Ben, and Elliott. It plays standard chess and adds extra modes, including pieces with special abilities.
 
 ## Team
 
 - Christian
-- Ben 
+- Ben
 - Elliott
 
-## Potential Changes
+## Features
 
-- Fog
-- Mana / gold ability system
-- Custom board size
-- Random effects every few turns
+- **Game modes:** Classic, Custom Board (choose the board size and number of pieces), Fog of War, and Random Effects
+- **Play options:** Two Player on one screen, or vs Computer (the computer looks one move ahead)
+- **Chess clock:** off by default, or 3, 5, 10, 15 or 30 minutes per player
+- **Pause menu:** the Pause button or Esc, with Resume, Main Menu and Quit Game
+- **Game over menu:** shows who won, with options to return to the menu or quit
 
-## Tools used 
+### Special Effects
 
-- javax.swing
+In Random Effects mode, both players get the same set of abilities on their pieces. Effects can be placed randomly or picked by each player, and the opponent's effects can be shown or hidden. Pieces with an effect show a purple dot; hover over it to read what the effect does.
 
-## TODO for next class
+| Effect | What it does |
+| --- | --- |
+| Knight Blood | Can also move like a knight |
+| Pacifist | Cannot capture and cannot be captured |
+| Necromancer | After capturing, leaves a new pawn on the square it moved from |
+| Explosive | When captured, destroys the capturing piece and every piece next to it (kings are safe) |
+| Mimic | Can also move like the last piece its side moved |
+| Armored | Survives its first capture by returning to its starting square |
 
-1.  (Christian)
+## Tools and Skills
 
-2.   (Ben)
+- Java with object-oriented design (inheritance, abstract classes and polymorphism for pieces and effects)
+- javax.swing for the user interface
+- A simple computer opponent that scores possible moves
+- Git and GitHub for teamwork
 
-3.  (Elliott)
+## Running the Game
 
-# Things that need implemented (Christian notes)
+Run `src/Main.java` from the project's root folder (the piece images are loaded from `src/gameClasses/gamePieceImages`).
 
-1. Pawns need to be actually implemented
-2. The king and rook need to be modified to accurately account for castling.
+```
+javac -d bin -sourcepath src src/Main.java
+java -cp bin Main
+```
 
-# Potential Special effects options
+## Project Structure
 
-1. Death Square - one square is deemed the death square at random from the start, any piece to land on it is captured instantly.(Cannot be a spot that is a startint position for white/black)
-2. Dice Chess - roll 'dice at start of turn, result determines what piece you are allowed to move
-3. Wind gust - every couple of turns randomly push all pawns foreward, backward, right, or left if the square is open. 
-4. explosive pieces - when a piece (specific or general) is captured it takes all pieces in an x radius around it as well
-5. Ghost piece - choose, random, or all pieces are now able to move through all other pieces
-6. pacifict - choose or random piece that can no longer capture or be captured, purely used as a moveable blocker
-7. vampire - whenever random or chosen piece takes another piece it becomes that piece. 
-8. necromancer - when the chosen or random piece captures another piece it creates a pawn in the square it just left
-9. berserker - after chosen or random piece captures enemy it must continue valid moves so long as they immediately capture, multiple moves per turn.
-10. Sniper - If chosen/random piece could capture an opposing piece they may use the turn to 'snipe' and capture that piece without moving. 
-11. Armored - piece requires two hits to destroy, first capture sends it back to starting position or somewhere close if occupied
-12. bodyguard - a piece adjacent to the chosen bodyguard  cannot be captured until the bodyguard has been captured. 
-13. slippery - when the chosen/random piece is attmepted to be captured it instead moves one square horizontally or vertically if it is open
-14. martyr - if the king is in check you can sacrifice the martyr instead to move the king to its position.
-15. knight blood - in addition to normal moves the piece can move like a knight
-16. portal pair - two determined pieces can swap places with each other instead of taking turn. 
-17. magnet - end of turn all pieces are brought one square closer to this piece if the board is open. 
-18. mimic - on turn it moves like the last piece you moved as well as its own moves 
-19. time anchor - mark the anchors starting square. you may replace a turn to move the piece back to that square
-20. Drafting? players take turns selecting from 6 random mutations and choose what pieces to put them on. the other player does not know about what mutations each piece has but does know what the mutations the opponent has are. 
+- `src/Main.java`: starts the program and the start menu
+- `src/gameClasses/`: game rules, the board, players, the chess clock and the computer opponent
+- `src/gameClasses/pieces/`: each chess piece
+- `src/gameClasses/effects/`: the special effects, one file each, plus `effectList` to register them
+- `src/ui/`: menus, game windows and the board display
 
+## Future Ideas
 
-# Ben change notes 12/3/26
-
-Added five different effects that can be added to pieces.
-they show up with a purple dot and you should read what the special ability that they gain is.
-There should be a setting allowing you to choose wether the ability is randomly assigned to pieces or chosen 
-The menu should also have an option as to weather or not you can see the opponents abilities and characters changed. 
-number menus to choose how many of each ability are able to be had. 
-I have not tested a bunch of potentially missing abilities or capping how many abilities can be had. 
+Other effects we considered: Death Square, Dice Chess, Wind Gust, Ghost, Vampire, Berserker, Sniper, Bodyguard, Slippery, Martyr, Portal Pair, Magnet, Time Anchor, and a drafting mode where players pick from random mutations. We also discussed a mana or gold ability system and random effects every few turns.
