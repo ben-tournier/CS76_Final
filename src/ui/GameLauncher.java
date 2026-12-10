@@ -12,6 +12,7 @@ import javax.swing.OverlayLayout;
 import javax.swing.Timer;
 
 import gameClasses.board;
+import gameClasses.chessClock;
 import gameClasses.computerOpponent;
 import gameClasses.game;
 import gameClasses.player;
@@ -21,8 +22,18 @@ import gameClasses.effects.pieceEffect;
 // Opens the board windows for the mode picked on the options screen.
 //     Two Player: two windows side by side, one for white and one (flipped) for black.
 //     vs Computer: one window for the color picked on the options screen. The other color is moved by a computerOpponent.
+// Every game gets a GameSession, which handles the pause menu, the game over menu and the chess clock for its windows.
 // Main calls startGame after it has set up the board and players.
 public class GameLauncher {
+
+    // What the Main Menu button on the pause and game over menus runs (set by Main), or null for none.
+    private static Runnable returnToMenuAction;
+
+    // The session for the game being set up, so createWindow can add each window to it.
+    private static GameSession currentSession;
+
+    // Sets what the Main Menu button does, e.g. open the start menu again.
+    public static void setReturnToMenuAction(Runnable action) {returnToMenuAction = action;}
 
     // How long the computer waits before moving, in milliseconds, so its move is not instant.
     private static final int COMPUTER_DELAY = 600;
@@ -37,6 +48,11 @@ public class GameLauncher {
         game currentGame = new game(gameBoard, firstPlayer, secondPlayer);
         currentGame.setFogOfWar(fogOfWar);
         currentGame.setOpponentEffectsHidden(options.getOpponentEffectsChoice() == GameOptions.OpponentEffectsChoice.HIDDEN);
+
+        // Turning on the chess clock if a timer was picked on the options screen. Off (0 minutes) leaves the game untimed.
+        if (options.getTimerMinutes() > 0) {
+            currentGame.setClock(new chessClock(options.getTimerMinutes()));
+        }
 
         if (options.getModeChoice() == GameOptions.ModeChoice.TWO_PLAYER) {
             handOutEffects(currentGame, effects, options.getAssignChoice(), null);
@@ -101,6 +117,9 @@ public class GameLauncher {
             handoff = new FogTurnHandoff(currentGame);
         }
 
+        // There is no human player to say "You win!" to, so the game over menu names the winning color instead.
+        currentSession = new GameSession(currentGame, null, handoff, returnToMenuAction);
+
         JFrame whiteWindow = createWindow(currentGame, currentGame.getWhitePlayer(), false, handoff);
         JFrame blackWindow = createWindow(currentGame, currentGame.getBlackPlayer(), true, handoff);
 
@@ -119,6 +138,8 @@ public class GameLauncher {
         // Drawing the pieces after the windows are on screen so the pieces are sized to the squares.
         refreshWindow(whiteWindow);
         refreshWindow(blackWindow);
+
+        currentSession.start();
     }
 
     // Opens one window for the person and lets the computer play the other color.
@@ -127,22 +148,26 @@ public class GameLauncher {
         player computerPlayer = currentGame.getOpponent(humanPlayer);
         boolean flipped = humanPlayer.controlsWhite() == false;
 
+        currentSession = new GameSession(currentGame, humanPlayer, null, returnToMenuAction);
+
         JFrame humanWindow = createWindow(currentGame, humanPlayer, flipped, null);
         humanWindow.setLocationRelativeTo(null);
 
         computerOpponent computer = new computerOpponent(currentGame, computerPlayer, humanPlayer);
 
         // After every move, if it is now the computer's turn, let it move.
+        // The window stays open when the game ends. The game over menu (see GameSession) pops up over it instead.
+        // Unpausing also counts as a change, so a computer turn that was skipped while paused is started again here.
         currentGame.addChangeListener(() -> {
-            if (currentGame.isOver() == false && computer.controls(currentGame.getCurrentPlayer())) {
+            if (currentGame.isOver() == false && currentGame.isPaused() == false && computer.controls(currentGame.getCurrentPlayer())) {
                 startComputerTurn(computer);
             }
-
-            else if (currentGame.isOver() == true) {humanWindow.dispose();}
         });
 
         humanWindow.setVisible(true);
         refreshWindow(humanWindow);
+
+        currentSession.start();
 
         // If the computer is white it moves first, so its turn has to be started here.
         // Otherwise it would wait for a move that never comes.
@@ -198,6 +223,10 @@ public class GameLauncher {
         }
 
         window.add(statusPanel, BorderLayout.SOUTH);
+
+        // Gives the window its Pause button and Esc key, and puts the clock in its status bar.
+        currentSession.addWindow(window, statusPanel);
+
         window.pack();
 
         // Remembering the board so refreshWindow can find it, wherever it ended up in the window.

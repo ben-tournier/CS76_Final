@@ -20,21 +20,29 @@ public class computerOpponent {
     // Returns true if this computer is in charge of the passed player.
     public boolean controls(player playerChecking) {return playerChecking == controlledPlayer;}
 
-    // Picks a move and makes it. Does nothing if it is not the computer's turn.
+    // Picks a move and makes it. Does nothing if it is not the computer's turn, or while the game is paused.
     public void takeTurn() {
-        if (currentGame.isPlayersTurn(controlledPlayer) == false) {
+        if (currentGame.isPlayersTurn(controlledPlayer) == false || currentGame.isPaused()) {
             return;
         }
 
         int[][] chosenMove = chooseMove();
+        board gameBoard = currentGame.getBoard();
 
         // If the computer has nothing it can move the game ends.
+        // In check with no moves is checkmate, so the person wins. Otherwise it is a draw (stalemate).
         if (chosenMove == null) {
-            currentGame.endGame(currentGame.getColorName(controlledPlayer) + " has no moves left. Game over!");
+            String computerName = currentGame.getColorName(controlledPlayer);
+
+            if (gameBoard.playerIsInCheck(opponentPlayer, controlledPlayer)) {
+                currentGame.endGame(computerName + " has no moves left. " + currentGame.getColorName(opponentPlayer) + " wins!", opponentPlayer);
+            }
+            else {
+                currentGame.endGame(computerName + " has no moves left. It's a draw!");
+            }
             return;
         }
 
-        board gameBoard = currentGame.getBoard();
         piece pieceMoving = gameBoard.getPiece(chosenMove[0]);
 
         currentGame.makeMove(pieceMoving, chosenMove[1]);

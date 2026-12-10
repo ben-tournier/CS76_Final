@@ -19,6 +19,15 @@ public class game {
 
     private boolean gameIsOver = false;
 
+    // The player who won, or null while the game is going or if it ended in a draw.
+    private player winner = null;
+
+    // True while the pause menu is open. The clock stops and the computer waits until the game is unpaused.
+    private boolean gamePaused = false;
+
+    // The chess clock, or null when the game is not timed (picked on the options screen).
+    private chessClock clock = null;
+
     // When true, each player can only see the squares their pieces can move to (see fogOfWar).
     private boolean fogOfWarEnabled = false;
 
@@ -66,6 +75,35 @@ public class game {
     public player getBlackPlayer() {return blackPlayer;}
     public player getCurrentPlayer() {return currentPlayer;}
     public boolean isOver() {return gameIsOver;}
+    public player getWinner() {return winner;}
+
+    public boolean isPaused() {return gamePaused;}
+    public chessClock getClock() {return clock;}
+    public void setClock(chessClock newClock) {clock = newClock;}
+
+    // Pauses or unpauses the game.
+    // Unpausing tells every window to redraw, which also lets the computer take its turn if it was waiting.
+    public void setPaused(boolean paused) {
+        gamePaused = paused;
+
+        if (paused == false) {
+            notifyListeners();
+        }
+    }
+
+    // Takes the passed amount of time (in milliseconds) off the clock of the player whose turn it is.
+    // If they run out of time, the other player wins.
+    // The clock does not run while the game is paused, over, or while effects are still being placed.
+    public void tickClock(long milliseconds) {
+        if (clock == null || gameIsOver || gamePaused || isPlacingEffects()) {
+            return;
+        }
+
+        if (clock.useTime(currentPlayer.controlsWhite(), milliseconds)) {
+            player opponent = getOpponent(currentPlayer);
+            endGame(getColorName(currentPlayer) + " ran out of time. " + getColorName(opponent) + " wins!", opponent);
+        }
+    }
     public String getStatusMessage() {return statusMessage;}
 
     public boolean isFogOfWar() {return fogOfWarEnabled;}
@@ -241,9 +279,15 @@ public class game {
 
     }
 
-    // Ends the game with the passed message (e.g. when the computer has no moves left).
+    // Ends the game with the passed message and no winner (a draw).
     public void endGame(String message) {
+        endGame(message, null);
+    }
+
+    // Ends the game with the passed message. winningPlayer is the player who won, or null for a draw.
+    public void endGame(String message, player winningPlayer) {
         gameIsOver = true;
+        winner = winningPlayer;
         statusMessage = message;
         notifyListeners();
     }
@@ -257,7 +301,7 @@ public class game {
 
         // If the waiting player's king was captured the moving player wins.
         if (waitingPlayerStartedWithKing && kingIsOnBoard(waitingPlayerIsWhite) == false) {
-            endGame(getColorName(movingPlayer) + " captured the king. " + getColorName(movingPlayer) + " wins!");
+            endGame(getColorName(movingPlayer) + " captured the king. " + getColorName(movingPlayer) + " wins!", movingPlayer);
             return;
         }
 
@@ -267,7 +311,7 @@ public class game {
             if (gameBoard.playerIsInCheck(movingPlayer, waitingPlayer)) {
 
                 if (gameBoard.isGameOver(movingPlayer, waitingPlayer)) {
-                    endGame("Checkmate! " + getColorName(movingPlayer) + " wins!");
+                    endGame("Checkmate! " + getColorName(movingPlayer) + " wins!", movingPlayer);
                     return;
                 }
 

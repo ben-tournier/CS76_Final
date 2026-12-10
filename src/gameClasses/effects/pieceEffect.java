@@ -27,6 +27,9 @@ public abstract class pieceEffect {
     // Returns false if this effect should never be given to the passed piece (e.g. Pacifist on a king).
     public boolean canApplyTo(piece pieceChecking) {return true;}
 
+    // Called when the effect is put on a piece (e.g. Armored remembers the piece's starting square).
+    public void onGiven(piece owner) {}
+
     // Called every time the owner's moves are worked out. Add or remove tiles from moves.
     // Tiles off the board or holding a friendly piece are removed afterwards, so they do not need to be checked here.
     public void modifyMoves(piece owner, board gameBoard, ArrayList<int[]> moves) {}

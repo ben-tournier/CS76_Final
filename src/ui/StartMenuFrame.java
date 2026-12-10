@@ -36,7 +36,8 @@ public class StartMenuFrame extends JFrame {
     private static final String EFFECT_SETTINGS_SCREEN = "effect settings";
 
     // The choices made on the options screen. Passed to the game when it starts.
-    private final GameOptions options = new GameOptions();
+    // Main keeps the same options for the whole program, so the choices are still picked after going back to the menu.
+    private final GameOptions options;
 
     // A CardLayout shows one screen at a time, so the screens can be swapped in the same window.
     private final CardLayout screens = new CardLayout();
@@ -50,10 +51,12 @@ public class StartMenuFrame extends JFrame {
      * @param onPlayCustom   what to run when a custom game is started, given the chosen size and options
      * @param onPlayFogOfWar what to run when "Fog of War" is clicked, given the chosen options
      * @param onPlayEffects  what to run when a Random Effects game is started, given the chosen options
+     * @param options        the choices made on the options screen, kept between games
      */
     public StartMenuFrame(Consumer<GameOptions> onPlayClassic, BiConsumer<Integer, GameOptions> onPlayCustom,
-            Consumer<GameOptions> onPlayFogOfWar, Consumer<GameOptions> onPlayEffects) {
+            Consumer<GameOptions> onPlayFogOfWar, Consumer<GameOptions> onPlayEffects, GameOptions options) {
         super("CS 67 Chess - Start Menu");
+        this.options = options;
         this.onPlayClassic = onPlayClassic;
         this.onPlayCustom = onPlayCustom;
         this.onPlayFogOfWar = onPlayFogOfWar;

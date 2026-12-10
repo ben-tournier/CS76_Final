@@ -13,14 +13,23 @@ import gameClasses.effects.pieceEffect;
 // Entry point: starts the program.
 public class Main {
 
+    // The choices made on the options screen. Kept for the whole program, so they stay picked after going back to the menu.
+    private static GameOptions options = new GameOptions();
+
     public static void main(String[] args) {
+        // The Main Menu button on the pause and game over menus opens a new start menu.
+        GameLauncher.setReturnToMenuAction(Main::openStartMenu);
+
         // Swing UI should be created on the Event Dispatch Thread.
         // The start menu shows first; clicking "Play Classic" calls startClassicGame().
-        SwingUtilities.invokeLater(() -> {
-            StartMenuFrame menu = new StartMenuFrame(Main::startClassicGame, Main::startCustomGame, Main::startFogOfWarGame,
-                    Main::startEffectsGame);
-            menu.setVisible(true);
-        });
+        SwingUtilities.invokeLater(Main::openStartMenu);
+    }
+
+    // Opens the start menu. Used when the program starts and when a game goes back to the menu.
+    private static void openStartMenu() {
+        StartMenuFrame menu = new StartMenuFrame(Main::startClassicGame, Main::startCustomGame, Main::startFogOfWarGame,
+                Main::startEffectsGame, options);
+        menu.setVisible(true);
     }
 
     // Classic mode always uses the standard 8x8 board.

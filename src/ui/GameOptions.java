@@ -26,6 +26,9 @@ public class GameOptions {
     private ColorChoice colorChoice = ColorChoice.WHITE;
     private ModeChoice modeChoice = ModeChoice.VS_COMPUTER;
 
+    // How many minutes each player gets on the chess clock. 0 means the game is not timed, which is the default.
+    private int timerMinutes = 0;
+
     // Random Effects mode: how many pieces on each side get each effect, by the effect's name.
     // Every effect starts at 1.
     private HashMap<String, Integer> effectCounts = new HashMap<String, Integer>();
@@ -43,6 +46,9 @@ public class GameOptions {
 
     public void setColorChoice(ColorChoice newColorChoice) {colorChoice = newColorChoice;}
     public void setModeChoice(ModeChoice newModeChoice) {modeChoice = newModeChoice;}
+
+    public int getTimerMinutes() {return timerMinutes;}
+    public void setTimerMinutes(int newTimerMinutes) {timerMinutes = newTimerMinutes;}
 
     public HashMap<String, Integer> getEffectCounts() {return effectCounts;}
     public AssignChoice getAssignChoice() {return assignChoice;}

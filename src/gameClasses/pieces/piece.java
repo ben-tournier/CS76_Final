@@ -116,9 +116,15 @@ public abstract class piece {
     public void moved() {hasMoved = true;}
 
     // Adds an effect to the piece, returns the piece's effects, and returns true if it has any effects.
-    public void addEffect(pieceEffect effect) {effects.add(effect);}
+    public void addEffect(pieceEffect effect) {
+        effects.add(effect);
+        effect.onGiven(this);
+    }
     public ArrayList<pieceEffect> getEffects() {return effects;}
     public boolean hasEffects() {return effects.size() > 0;}
+
+    // Takes an effect off the piece (e.g. Armored once its armor is used up).
+    public void removeEffect(pieceEffect effect) {effects.remove(effect);}
 
     // Returns false if one of this piece's effects stops it from capturing the target.
     public boolean canCapture(piece target) {

@@ -20,6 +20,7 @@ public class effectList {
         allEffects.add(new necromancer());
         allEffects.add(new explosive());
         allEffects.add(new mimic());
+        allEffects.add(new armored());
 
         return allEffects;
     }

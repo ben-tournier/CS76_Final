@@ -12,6 +12,7 @@ import ui.GameOptions.ModeChoice;
 // The options screen. It looks like the start menu, but holds settings instead of game modes.
 //     Play as: White, Black, or Random.
 //     Mode: Two Player or vs Computer.
+//     Timer: Off, or how many minutes each player gets on the chess clock.
 // Every click is saved to the GameOptions object right away, so the Back button only has to go back to the menu.
 public class OptionsPanel extends JPanel {
     private GameOptions options;
@@ -29,9 +30,12 @@ public class OptionsPanel extends JPanel {
         add(createOptionRows(), BorderLayout.CENTER);
     }
 
-    // Makes the two rows of choices, colored like board squares.
+    // The timer lengths that can be picked, in minutes. 0 means no timer.
+    private static final int[] TIMER_CHOICES = {0, 3, 5, 10, 15, 30};
+
+    // Makes the three rows of choices, colored like board squares.
     private JPanel createOptionRows() {
-        JPanel rows = new JPanel(new GridLayout(2, 1, 8, 8));
+        JPanel rows = new JPanel(new GridLayout(3, 1, 8, 8));
         rows.setOpaque(false);
 
         // Color row
@@ -62,8 +66,29 @@ public class OptionsPanel extends JPanel {
 
         rows.add(MenuParts.createRow("Play as", StartMenuPanel.LIGHT, 25, whiteButton, blackButton, randomButton));
         rows.add(MenuParts.createRow("Mode", StartMenuPanel.DARK, 25, twoPlayerButton, vsComputerButton));
+        rows.add(createTimerRow());
 
         return rows;
+    }
+
+    // Makes the row of timer choices, e.g. "Off", "3 min", "5 min".
+    private JPanel createTimerRow() {
+        JRadioButton[] timerButtons = new JRadioButton[TIMER_CHOICES.length];
+
+        for (int i = 0; i < TIMER_CHOICES.length; i++) {
+            int minutes = TIMER_CHOICES[i];
+
+            String text = minutes + " min";
+            if (minutes == 0) {
+                text = "Off";
+            }
+
+            timerButtons[i] = MenuParts.createRadioButton(text, options.getTimerMinutes() == minutes);
+            timerButtons[i].addActionListener(e -> options.setTimerMinutes(minutes));
+        }
+
+        // A smaller gap than the other rows so all the times fit on one line.
+        return MenuParts.createRow("Timer (per player)", StartMenuPanel.LIGHT, 10, timerButtons);
     }
 
     // Turns the color buttons on or off.
