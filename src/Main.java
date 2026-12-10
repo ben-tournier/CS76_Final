@@ -11,10 +11,14 @@ public class Main {
     public static void main(String[] args) {
         // Swing UI should be created on the Event Dispatch Thread.
         // The start menu shows first; clicking "Play Classic" calls startClassicGame().
-        SwingUtilities.invokeLater(() -> {
-            StartMenuFrame menu = new StartMenuFrame(Main::startClassicGame, Main::startCustomGame, Main::startFogOfWarGame);
-            menu.setVisible(true);
-        });
+        SwingUtilities.invokeLater(Main::showStartMenu);
+    }
+
+    // Opens the start menu. Runs when the program starts and again after each game ends,
+    // so the user can pick another game mode.
+    private static void showStartMenu() {
+        StartMenuFrame menu = new StartMenuFrame(Main::startClassicGame, Main::startCustomGame, Main::startFogOfWarGame);
+        menu.setVisible(true);
     }
 
     // Classic mode always uses the standard 8x8 board.
@@ -48,6 +52,7 @@ public class Main {
         // amount picked (see boardSetup). Normal on an 8x8 board is the standard starting position.
         boardSetup.setUpPieces(gameBoard, player1, player2, pieceAmount);
         // Opens the board windows for the mode picked on the options screen.
-        GameLauncher.startGame(gameBoard, player1, player2, options, fogOfWar);
+        // When the game ends, its windows close and the start menu opens again.
+        GameLauncher.startGame(gameBoard, player1, player2, options, fogOfWar, Main::showStartMenu);
     }
 }

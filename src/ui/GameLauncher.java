@@ -3,11 +3,14 @@ package ui;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.awt.Toolkit;
+import java.util.List;
 import java.util.Random;
 
 import javax.swing.JFrame;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.OverlayLayout;
+import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 
 import gameClasses.board;
@@ -28,17 +31,39 @@ public class GameLauncher {
     private static final int WINDOW_GAP = 20;
 
     // fogOfWar turns on Fog of War mode for the game.
-    public static void startGame(board gameBoard, player firstPlayer, player secondPlayer, GameOptions options, boolean fogOfWar) {
+    // onReturnToMenu runs after the game is over and its windows are closed (Main uses it to reopen the start menu).
+    public static void startGame(board gameBoard, player firstPlayer, player secondPlayer, GameOptions options,
+            boolean fogOfWar, Runnable onReturnToMenu) {
         game currentGame = new game(gameBoard, firstPlayer, secondPlayer);
         currentGame.setFogOfWar(fogOfWar);
 
+        List<JFrame> gameWindows;
         if (options.getModeChoice() == GameOptions.ModeChoice.TWO_PLAYER) {
-            startTwoPlayer(currentGame);
+            gameWindows = startTwoPlayer(currentGame);
         }
         else {
             player humanPlayer = getHumanPlayer(currentGame, options.getColorChoice());
-            startVsComputer(currentGame, humanPlayer);
+            gameWindows = startVsComputer(currentGame, humanPlayer);
         }
+
+        // When the game ends, show who won in a pop-up, then close the board windows and go back to the menu.
+        // invokeLater lets the boards redraw the final position before the pop-up appears.
+        // endHandled makes sure this only happens once, even if the game reports another change after it ends.
+        boolean[] endHandled = {false};
+        currentGame.addChangeListener(() -> {
+            if (currentGame.isOver() && endHandled[0] == false) {
+                endHandled[0] = true;
+                SwingUtilities.invokeLater(() -> {
+                    JOptionPane.showMessageDialog(gameWindows.get(0), currentGame.getStatusMessage()
+                            + "\n\nClick OK to return to the main menu.", "Game Over", JOptionPane.INFORMATION_MESSAGE);
+
+                    for (JFrame window : gameWindows) {
+                        window.dispose();
+                    }
+                    onReturnToMenu.run();
+                });
+            }
+        });
     }
 
     // Returns the player the person will control based on the color they picked.
@@ -63,8 +88,8 @@ public class GameLauncher {
         return currentGame.getBlackPlayer();
     }
 
-    // Opens a window for each player next to each other.
-    private static void startTwoPlayer(game currentGame) {
+    // Opens a window for each player next to each other. Returns the windows so they can be closed when the game ends.
+    private static List<JFrame> startTwoPlayer(game currentGame) {
         // In Fog of War both windows are on the same screen, so the two windows share a handoff that
         // keeps both boards covered between turns (see FogTurnHandoff). Without fog there is no handoff.
         FogTurnHandoff handoff = null;
@@ -90,11 +115,14 @@ public class GameLauncher {
         // Drawing the pieces after the windows are on screen so the pieces are sized to the squares.
         refreshWindow(whiteWindow);
         refreshWindow(blackWindow);
+
+        return List.of(whiteWindow, blackWindow);
     }
 
     // Opens one window for the person and lets the computer play the other color.
     // The board is flipped if the person is playing black, so their pieces are at the bottom.
-    private static void startVsComputer(game currentGame, player humanPlayer) {
+    // Returns the window so it can be closed when the game ends.
+    private static List<JFrame> startVsComputer(game currentGame, player humanPlayer) {
         player computerPlayer = currentGame.getOpponent(humanPlayer);
         boolean flipped = humanPlayer.controlsWhite() == false;
 
@@ -108,8 +136,6 @@ public class GameLauncher {
             if (currentGame.isOver() == false && computer.controls(currentGame.getCurrentPlayer())) {
                 startComputerTurn(computer);
             }
-
-            else if (currentGame.isOver() == true) {humanWindow.dispose();}
         });
 
         humanWindow.setVisible(true);
@@ -120,6 +146,8 @@ public class GameLauncher {
         if (computer.controls(currentGame.getCurrentPlayer())) {
             startComputerTurn(computer);
         }
+
+        return List.of(humanWindow);
     }
 
     // Waits a moment and then lets the computer move.
