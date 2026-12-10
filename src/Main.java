@@ -17,16 +17,14 @@ public class Main {
     private static GameOptions options = new GameOptions();
 
     public static void main(String[] args) {
-        // The Main Menu button on the pause and game over menus opens a new start menu.
-        GameLauncher.setReturnToMenuAction(Main::openStartMenu);
-
         // Swing UI should be created on the Event Dispatch Thread.
         // The start menu shows first; clicking "Play Classic" calls startClassicGame().
-        SwingUtilities.invokeLater(Main::openStartMenu);
+        SwingUtilities.invokeLater(Main::showStartMenu);
     }
 
-    // Opens the start menu. Used when the program starts and when a game goes back to the menu.
-    private static void openStartMenu() {
+    // Opens the start menu. Runs when the program starts and again after each game ends,
+    // so the user can pick another game mode.
+    private static void showStartMenu() {
         StartMenuFrame menu = new StartMenuFrame(Main::startClassicGame, Main::startCustomGame, Main::startFogOfWarGame,
                 Main::startEffectsGame, options);
         menu.setVisible(true);
@@ -77,6 +75,7 @@ public class Main {
         }
 
         // Opens the board windows for the mode picked on the options screen.
-        GameLauncher.startGame(gameBoard, player1, player2, options, fogOfWar, pickedEffects);
+        // The Main Menu button on the pause and game over menus opens the start menu again.
+        GameLauncher.startGame(gameBoard, player1, player2, options, fogOfWar, pickedEffects, Main::showStartMenu);
     }
 }

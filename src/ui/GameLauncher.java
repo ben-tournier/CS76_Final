@@ -26,14 +26,8 @@ import gameClasses.effects.pieceEffect;
 // Main calls startGame after it has set up the board and players.
 public class GameLauncher {
 
-    // What the Main Menu button on the pause and game over menus runs (set by Main), or null for none.
-    private static Runnable returnToMenuAction;
-
     // The session for the game being set up, so createWindow can add each window to it.
     private static GameSession currentSession;
-
-    // Sets what the Main Menu button does, e.g. open the start menu again.
-    public static void setReturnToMenuAction(Runnable action) {returnToMenuAction = action;}
 
     // How long the computer waits before moving, in milliseconds, so its move is not instant.
     private static final int COMPUTER_DELAY = 600;
@@ -43,8 +37,10 @@ public class GameLauncher {
 
     // fogOfWar turns on Fog of War mode for the game.
     // effects are the effects both players get in a Random Effects game (empty in every other game).
+    // onReturnToMenu runs when Main Menu is picked on the pause or game over menu, after the game's windows are closed
+    // (Main uses it to reopen the start menu).
     public static void startGame(board gameBoard, player firstPlayer, player secondPlayer, GameOptions options, boolean fogOfWar,
-            ArrayList<pieceEffect> effects) {
+            ArrayList<pieceEffect> effects, Runnable onReturnToMenu) {
         game currentGame = new game(gameBoard, firstPlayer, secondPlayer);
         currentGame.setFogOfWar(fogOfWar);
         currentGame.setOpponentEffectsHidden(options.getOpponentEffectsChoice() == GameOptions.OpponentEffectsChoice.HIDDEN);
@@ -56,12 +52,12 @@ public class GameLauncher {
 
         if (options.getModeChoice() == GameOptions.ModeChoice.TWO_PLAYER) {
             handOutEffects(currentGame, effects, options.getAssignChoice(), null);
-            startTwoPlayer(currentGame);
+            startTwoPlayer(currentGame, onReturnToMenu);
         }
         else {
             player humanPlayer = getHumanPlayer(currentGame, options.getColorChoice());
             handOutEffects(currentGame, effects, options.getAssignChoice(), currentGame.getOpponent(humanPlayer));
-            startVsComputer(currentGame, humanPlayer);
+            startVsComputer(currentGame, humanPlayer, onReturnToMenu);
         }
     }
 
@@ -108,7 +104,7 @@ public class GameLauncher {
     }
 
     // Opens a window for each player next to each other.
-    private static void startTwoPlayer(game currentGame) {
+    private static void startTwoPlayer(game currentGame, Runnable onReturnToMenu) {
         // In Fog of War, and in Random Effects games where the opponent's effects are hidden, both windows are on the
         // same screen, so the two windows share a handoff that keeps both boards covered between turns (see FogTurnHandoff).
         // In every other game there is no handoff.
@@ -118,7 +114,7 @@ public class GameLauncher {
         }
 
         // There is no human player to say "You win!" to, so the game over menu names the winning color instead.
-        currentSession = new GameSession(currentGame, null, handoff, returnToMenuAction);
+        currentSession = new GameSession(currentGame, null, handoff, onReturnToMenu);
 
         JFrame whiteWindow = createWindow(currentGame, currentGame.getWhitePlayer(), false, handoff);
         JFrame blackWindow = createWindow(currentGame, currentGame.getBlackPlayer(), true, handoff);
@@ -144,11 +140,11 @@ public class GameLauncher {
 
     // Opens one window for the person and lets the computer play the other color.
     // The board is flipped if the person is playing black, so their pieces are at the bottom.
-    private static void startVsComputer(game currentGame, player humanPlayer) {
+    private static void startVsComputer(game currentGame, player humanPlayer, Runnable onReturnToMenu) {
         player computerPlayer = currentGame.getOpponent(humanPlayer);
         boolean flipped = humanPlayer.controlsWhite() == false;
 
-        currentSession = new GameSession(currentGame, humanPlayer, null, returnToMenuAction);
+        currentSession = new GameSession(currentGame, humanPlayer, null, onReturnToMenu);
 
         JFrame humanWindow = createWindow(currentGame, humanPlayer, flipped, null);
         humanWindow.setLocationRelativeTo(null);

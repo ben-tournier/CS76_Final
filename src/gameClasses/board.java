@@ -2,9 +2,13 @@ package gameClasses;
 
 import java.util.ArrayList;
 
-import gameClasses.pieces.piece;
+import gameClasses.pieces.bishop;
 import gameClasses.pieces.king;
+import gameClasses.pieces.knight;
 import gameClasses.pieces.pawn;
+import gameClasses.pieces.piece;
+import gameClasses.pieces.queen;
+import gameClasses.pieces.rook;
 import gameClasses.effects.pieceEffect;
 
 public class board {
@@ -91,8 +95,11 @@ public class board {
             // Iterating through the tiles the piece can see.
             for (int[] move : possibleMoves) {
                 
+                // The cloned players must be built from the cloned board's own pieces.
+                // (Building them from a second copy meant a captured piece was never removed from the
+                // attacker's list, so capturing the checking piece still looked like check.)
                 board clonedBoard = copyBoard();
-                piece[][] clonedBoardState = clonedBoard.copyBoardState();
+                piece[][] clonedBoardState = clonedBoard.getBoardState();
                 piece clonedPiece = clonedBoardState[pieceRow - 1][pieceCol - 1];
 
                 // This following section is recreating the players and assigning the pieces to them.
@@ -105,16 +112,6 @@ public class board {
 
                 clonedAttacker.getPieces(clonedBoardState);
                 clonedDefender.getPieces(clonedBoardState);
-
-                for (piece attackingPiece : attackingPlayer.getPieces()) {
-                    piecePosition = attackingPiece.getPosition();
-                    clonedAttacker.addPiece(clonedBoardState[piecePosition[0] - 1][piecePosition[1] - 1]);
-                }
-
-                for (piece defendingPiece : defendingPlayer.getPieces()) {
-                    piecePosition = defendingPiece.getPosition();
-                    clonedDefender.addPiece(clonedBoardState[piecePosition[0] - 1][piecePosition[1] - 1]);
-                }
 
                 // Simulating moving the piece to see if the created state is valid
                 clonedBoard.movePiece(clonedAttacker, clonedPiece, move[0], move[1]);
@@ -182,8 +179,18 @@ public class board {
     }
 
     // Moves a piece to a new position and removes itself from the old position.
-    // To Do: If there is a piece where this is moving, remove it from the ArrayList of it's owner's pieces.
+    // If a pawn reaches the last row it is promoted to a queen.
+    // (Used by the computer and by the move checking simulations, which always assume a queen.)
     public void movePiece(player defendingPlayer, piece piecePlacing, int newRow, int newCol) {
+        movePiece(defendingPlayer, piecePlacing, newRow, newCol, "queen");
+    }
+
+    // Moves a piece to a new position and removes itself from the old position.
+    // If the move is a pawn reaching the last row, the pawn is turned into promotionChoice
+    // ("queen", "rook", "bishop" or "knight", see createPromotionPiece).
+    public void movePiece(player defendingPlayer, piece piecePlacing, int newRow, int newCol, String promotionChoice) {
+        boolean promoting = isPromotionMove(piecePlacing, newRow);
+
         int[] piecePosition = piecePlacing.getPosition();
         int pieceRow = piecePosition[0];
         int pieceCol = piecePosition[1];
@@ -254,6 +261,12 @@ public class board {
                 effect.onCaptured(capturedPiece, piecePlacing, this, defendingPlayer, movingPlayer);
             }
         }
+
+        // The moving piece belongs to the defending player's opponent.
+        // Promoting after the effects, and only if the pawn is still on the board (an Explosive piece can destroy it).
+        if (promoting && getPiece(newRow, newCol) == piecePlacing) {
+            promotePawn(defendingPlayer.getOpponent(), piecePlacing, promotionChoice);
+        }
     }
 
     // Removes the piece at the given position from the board and from the piece lists of the passed players.
@@ -281,6 +294,67 @@ public class board {
     // Overloads the function above to accept an array instead of two integers.
     public void movePiece(player defendingPlayer, piece piecePlacing, int[] newPosition) {
         movePiece(defendingPlayer, piecePlacing, newPosition[0], newPosition[1]);
+    }
+
+    // Overloads the function above to accept an array instead of two integers.
+    public void movePiece(player defendingPlayer, piece piecePlacing, int[] newPosition, String promotionChoice) {
+        movePiece(defendingPlayer, piecePlacing, newPosition[0], newPosition[1], promotionChoice);
+    }
+
+    // Returns true if moving the passed piece to the passed row would promote it.
+    // This happens when a pawn reaches the far row (the top row for white, the bottom row for black).
+    public boolean isPromotionMove(piece pieceMoving, int newRow) {
+        if (pieceMoving instanceof pawn == false) {
+            return false;
+        }
+
+        if (pieceMoving.pieceIsWhite()) {return newRow == boardSize;}
+        return newRow == 1;
+    }
+
+    // Overloads the function above to accept an array.
+    public boolean isPromotionMove(piece pieceMoving, int[] newPosition) {
+        return isPromotionMove(pieceMoving, newPosition[0]);
+    }
+
+    // Replaces a pawn with a new piece of the chosen type, on the board and in its owner's list of pieces.
+    // If owner is null (a player that was never connected to an opponent) only the board is changed.
+    private void promotePawn(player owner, piece pawnPromoting, String promotionChoice) {
+        int[] position = pawnPromoting.getPosition();
+        piece promotedPiece = createPromotionPiece(promotionChoice, pawnPromoting.pieceIsWhite(), position[0], position[1]);
+
+        // The new piece counts as having moved, so a promoted rook can not be used to castle.
+        promotedPiece.moved();
+
+        // The new piece keeps the pawn's effects.
+        for (pieceEffect effect : pawnPromoting.getEffects()) {
+            promotedPiece.addEffect(effect);
+        }
+
+        placePiece(promotedPiece, position);
+        lastMovedPiece = promotedPiece;
+
+        if (promotedPiece.pieceIsWhite()) {lastMovedByWhite = promotedPiece;}
+        else {lastMovedByBlack = promotedPiece;}
+
+        if (owner != null) {
+            int listIndex = owner.getPieces().indexOf(pawnPromoting);
+
+            if (listIndex >= 0) {
+                owner.getPieces().set(listIndex, promotedPiece);
+            }
+            else {
+                owner.addPiece(promotedPiece);
+            }
+        }
+    }
+
+    // Builds the piece a pawn promotes into. Anything not recognised becomes a queen.
+    public static piece createPromotionPiece(String promotionChoice, boolean isWhite, int row, int col) {
+        if ("rook".equals(promotionChoice)) {return new rook(isWhite, row, col);}
+        if ("bishop".equals(promotionChoice)) {return new bishop(isWhite, row, col);}
+        if ("knight".equals(promotionChoice)) {return new knight(isWhite, row, col);}
+        return new queen(isWhite, row, col);
     }
 
     // Places a piece on the board and assigns it to the given player.

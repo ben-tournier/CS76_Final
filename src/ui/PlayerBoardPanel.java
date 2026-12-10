@@ -128,6 +128,9 @@ public class PlayerBoardPanel extends JPanel {
 
         piece[][] boardState = currentGame.getBoard().getBoardState();
 
+        // The king of the player whose turn it is, if they are in check (null otherwise).
+        int[] checkedKingPosition = currentGame.getCheckedKingPosition();
+
         // Working out what this player is allowed to see.
         //     The whole board is covered while it is not this player's turn, when the boards take turns being covered.
         //     In Fog of War only the squares their pieces can reach are shown.
@@ -151,6 +154,11 @@ public class PlayerBoardPanel extends JPanel {
 
                 boolean squareIsHidden = hideEverything || (visibleSquares != null && visibleSquares[rowIndex][colIndex] == false);
                 currentTile.setHidden(squareIsHidden);
+
+                // Turning the checked king's square red (fog still covers it if the square is hidden).
+                boolean squareIsCheckedKing = checkedKingPosition != null
+                        && checkedKingPosition[0] == rowIndex + 1 && checkedKingPosition[1] == colIndex + 1;
+                currentTile.setInCheck(squareIsCheckedKing);
 
                 // Hidden squares never show a piece, even if one is there.
                 if (currentPiece == null || squareIsHidden) {
@@ -342,7 +350,21 @@ public class PlayerBoardPanel extends JPanel {
 
             clearSelection();
 
-            currentGame.makeMove(pieceMoving, square.getPosition());
+            // A pawn reaching the last row is promoted, so ask which piece it should become.
+            // Closing the window instead of picking cancels the move.
+            if (currentGame.getBoard().isPromotionMove(pieceMoving, newPosition)) {
+                String promotionChoice = PromotionDialog.ask(this, pieceMoving.pieceIsWhite());
+
+                if (promotionChoice == null) {
+                    statusPanel.showMessage("Promotion cancelled");
+                    return;
+                }
+
+                currentGame.makeMove(pieceMoving, newPosition, promotionChoice);
+                return;
+            }
+
+            currentGame.makeMove(pieceMoving, newPosition);
             return;
         }
 
@@ -373,6 +395,9 @@ public class PlayerBoardPanel extends JPanel {
                 boardClone.movePiece(clonedWaitingPlayer, clonePieceMoving, destinationPosition);
                 if (boardClone.playerIsInCheck(clonedWaitingPlayer, clonedMovingPlayer) == false) {
                     moveableTiles.add(destinationPosition);
+
+                    // Highlighting the tile green so the player can see where the piece can go.
+                    squares[destinationPosition[0] - 1][destinationPosition[1] - 1].setMoveTarget(true);
                 }
             }
 
@@ -459,11 +484,15 @@ public class PlayerBoardPanel extends JPanel {
         return false;
     }
 
-    // Unhighlights the selected square and forgets its moves.
+    // Unhighlights the selected square and its move tiles, and forgets its moves.
     private void clearSelection() {
         if (selected != null) {
             selected.setSelected(false);
             selected = null;
+        }
+
+        for (int[] tile : moveableTiles) {
+            squares[tile[0] - 1][tile[1] - 1].setMoveTarget(false);
         }
 
         moveableTiles.clear();

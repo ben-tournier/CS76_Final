@@ -40,7 +40,7 @@ public class GameSession {
     // The clock does not run while the player whose turn it is cannot see their board.
     private FogTurnHandoff handoff;
 
-    // What to run to show the start menu again (see GameLauncher.setReturnToMenuAction).
+    // What to run to show the start menu again (passed to GameLauncher.startGame by Main).
     private Runnable returnToMenuAction;
 
     private ArrayList<JFrame> windows = new ArrayList<JFrame>();

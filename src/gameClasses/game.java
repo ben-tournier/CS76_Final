@@ -226,7 +226,14 @@ public class game {
 
     // Moves a piece for the current player, then hands the turn to the other player.
     // The windows call this instead of moving pieces on the board themselves.
+    // If the move promotes a pawn, it becomes a queen (see the version below to pick another piece).
     public void makeMove(piece pieceMoving, int[] newPosition) {
+        makeMove(pieceMoving, newPosition, "queen");
+    }
+
+    // Same as above, but if the move is a pawn reaching the last row it is promoted to promotionChoice
+    // ("queen", "rook", "bishop" or "knight"). promotionChoice is ignored for any other move.
+    public void makeMove(piece pieceMoving, int[] newPosition, String promotionChoice) {
         if (gameIsOver) {
             return;
         }
@@ -234,13 +241,19 @@ public class game {
         player movingPlayer = currentPlayer;
         player waitingPlayer = getOpponent(movingPlayer);
 
-        gameBoard.movePiece(waitingPlayer, pieceMoving, newPosition);
+        boolean promoting = gameBoard.isPromotionMove(pieceMoving, newPosition);
+
+        gameBoard.movePiece(waitingPlayer, pieceMoving, newPosition, promotionChoice);
         // In Fog of War the message leaves out the square so it does not reveal where the opponent went.
         if (fogOfWarEnabled) {
             statusMessage = getColorName(movingPlayer) + " moved";
         }
         else {
             statusMessage = getColorName(movingPlayer) + " moved to " + getSquareName(newPosition);
+
+            if (promoting && gameBoard.getPiece(newPosition) != null && gameBoard.getPiece(newPosition) != pieceMoving) {
+                statusMessage += " and promoted to a " + gameBoard.getPiece(newPosition);
+            }
         }
 
         endTurn(movingPlayer, waitingPlayer);
@@ -327,6 +340,33 @@ public class game {
         for (Runnable listener : changeListeners) {
             listener.run();
         }
+    }
+
+    // Returns the position of the current player's king if it is in check, or null if it is not.
+    // Only the player whose turn it is can be in check, since a player cannot end their turn in check.
+    // After checkmate the losing player is still the current player, so their king is returned.
+    public int[] getCheckedKingPosition() {
+        player defendingPlayer = currentPlayer;
+        player attackingPlayer = getOpponent(defendingPlayer);
+
+        if (kingIsOnBoard(defendingPlayer.controlsWhite()) == false) {
+            return null;
+        }
+
+        if (gameBoard.playerIsInCheck(attackingPlayer, defendingPlayer) == false) {
+            return null;
+        }
+
+        for (piece[] boardRow : gameBoard.getBoardState()) {
+            for (piece tile : boardRow) {
+
+                if (tile instanceof king && tile.pieceIsWhite() == defendingPlayer.controlsWhite()) {
+                    return tile.getPosition();
+                }
+            }
+        }
+
+        return null;
     }
 
     // Returns true if a king of the passed color is anywhere on the board.
