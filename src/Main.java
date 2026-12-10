@@ -22,8 +22,8 @@ public class Main {
         SwingUtilities.invokeLater(Main::showStartMenu);
     }
 
-    // Opens the start menu. Runs when the program starts and again after each game ends,
-    // so the user can pick another game mode.
+    // Opens the start menu. Runs when the program starts and again when Main Menu is picked on the pause or
+    // game over menu, so the user can pick another game mode.
     private static void showStartMenu() {
         StartMenuFrame menu = new StartMenuFrame(Main::startClassicGame, Main::startCustomGame, Main::startFogOfWarGame,
                 Main::startEffectsGame, options);

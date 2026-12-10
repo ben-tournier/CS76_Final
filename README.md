@@ -12,6 +12,8 @@ A chess game built in Java by Christian, Ben, and Elliott. It plays standard che
 
 - **Game modes:** Classic, Custom Board (choose the board size and number of pieces), Fog of War, and Random Effects
 - **Play options:** Two Player on one screen, or vs Computer (the computer looks one move ahead)
+- **Board help:** squares the selected piece can move to are shown in green, and a king in check is shown in red
+- **Pawn promotion:** pick a queen, rook, bishop or knight when a pawn reaches the last row
 - **Chess clock:** off by default, or 3, 5, 10, 15 or 30 minutes per player
 - **Pause menu:** the Pause button or Esc, with Resume, Main Menu and Quit Game
 - **Game over menu:** shows who won, with options to return to the menu or quit
